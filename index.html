@@ -1,16 +1,1270 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101512"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>My Training AI</title><style>*{box-sizing:border-box}body{margin:0;background:#101512;color:#f5f7f4;font:16px system-ui}main{max-width:560px;margin:auto;padding:22px 18px 110px}h1{color:#b9f568;font-size:23px}h2{font-size:28px}section{background:#202923;padding:18px;border-radius:20px;margin:12px 0}small{color:#aab8ad}button,input,select{font:inherit;border:0;border-radius:12px;padding:12px}button{background:#b9f568;color:#15200d;font-weight:700;cursor:pointer;margin:5px 0}button.alt{background:#344038;color:white}input,select{background:#344038;color:white;width:100%;margin:5px 0}label{display:block;margin-top:8px}nav{position:fixed;bottom:0;left:0;right:0;background:#202923;display:flex;justify-content:center;padding:8px 3px calc(8px + env(safe-area-inset-bottom));gap:4px}nav button{font-size:11px;background:transparent;color:#aaa;padding:9px 5px}nav button.active{color:#b9f568}strong.big{font-size:48px;color:#b9f568} .line{padding:10px 0;border-bottom:1px solid #39443b} .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px} .grid section{margin:0} .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal button{padding:9px 0;font-size:12px;background:#344038;color:white}.cal .planned{background:#465b39}.cal .finished{background:#b9f568;color:#15200d}.cal .selected{outline:2px solid #fff} body{background:radial-gradient(ellipse at top,#23352a,#101512 45%);min-height:100vh}main{padding-top:calc(18px + env(safe-area-inset-top))}section{border:1px solid #354439;box-shadow:0 6px 20px #0002}h2{letter-spacing:-.8px}button{min-height:44px}nav{overflow-x:auto;justify-content:space-evenly}nav button{flex:1;min-width:0;padding:8px 2px;font-size:10px}input:focus,select:focus{outline:2px solid #b9f568}button:focus-visible{outline:2px solid white} .tip{border-left:3px solid #b9f568;padding:8px 12px;color:#d4e4d6} textarea{width:100%;background:#344038;color:white;border:0;border-radius:12px;padding:12px;font:inherit}</style><main><h1>⚡ MY TRAINING AI <small>V1.0</small></h1><div id="view"></div></main><nav id="nav"></nav><script>
-const P={A:[['Tractions supination','6–8','Barre'],['Développé couché au sol','12','2 haltères'],['Tirage TRX','12','TRX'],['Développé militaire','10','Haltères ou élastique'],['Curl biceps','10','Haltères ou élastique']],B:[['Goblet squat','15','1 haltère'],['Fentes arrière','8 / jambe','Haltères facultatifs'],['Extensions de mollets au sol','20','Sol'],['Roue abdominale','6–8','Sur les genoux'],['Crunch inversé','15','Tapis']],C:[['Pompes au TRX','12','TRX'],['Tractions supination','6–8','Barre'],['Squats sans charge','15','Poids du corps'],['Face pull TRX','12','TRX'],['Relevés de jambes au sol','12–15','Tapis']]};
-const key='my-training-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};for(const k of ['sport','food','body','sleep','water'])db[k]??=[];db.session??=null;let tab='Accueil',chosen='A';const v=document.querySelector('#view');const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const day=()=>new Date().toLocaleDateString('sv-SE');const save=()=>localStorage.setItem(key,JSON.stringify(db));const today=k=>db[k].filter(x=>x.date===day());const sum=(k,f)=>today(k).reduce((a,b)=>a+Number(b[f]||0),0);const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;const plan=['Repos','Football','Repos','Circuit A','Running','Circuit B','Circuit C'];function go(t){tab=t;render()}function field(n,l,type='number',step='any'){return `<label>${l}<input name="${n}" type="${type}" step="${step}" ${type==='number'?'min="0"':''} required></label>`}function form(k,fields){return `<form onsubmit="add(event,'${k}')">${fields}<button>Enregistrer</button></form>`}function add(e,k){e.preventDefault();db[k].push({date:day(),...Object.fromEntries(new FormData(e.target))});save();render()}function history(k,fn){return db[k].slice(-10).reverse().map(x=>`<div class="line"><small>${esc(x.date)}</small><br>${fn(x)}</div>`).join('')||'<small>Aucune donnée enregistrée.</small>'}function advice(){let a=[];let s=db.sleep.at(-1);if(s&&s.date===day()&&+s.hours<6)a.push('Sommeil court : envisage une séance légère ou du repos.');if(!s||s.date!==day())a.push('Renseigne ton sommeil pour personnaliser la récupération.');if(!today('food').length)a.push('Enregistre tes repas pour suivre tes apports.');if(!today('water').length)a.push('Pense à boire régulièrement.');a.push('Garde deux répétitions en réserve et augmente les tours seulement si tu récupères bien.');return a.map(x=>`<p>${x}</p>`).join('')}
-function render(){document.querySelector('#nav').innerHTML=['Accueil','Sport','Nutrition','Corps','Sommeil','Coach','Réglages'].map(t=>`<button class="${tab===t?'active':''}" onclick="go('${t}')">${t}</button>`).join('');if(tab==='Accueil'){v.innerHTML=`<small>${new Date().toLocaleDateString('fr-FR',{dateStyle:'full'})}</small><h2>Ta journée</h2><section><small>PROGRAMME DU JOUR</small><h2>${plan[new Date().getDay()]}</h2><button onclick="go('Sport')">Voir les séances</button></section><div class="grid"><section>Sport<h2>${today('sport').length}</h2></section><section>Nutrition<h2>${sum('food','kcal')} kcal</h2></section><section>Poids<h2>${esc(db.body.at(-1)?.weight||'—')} kg</h2></section><section>Sommeil<h2>${esc(db.sleep.at(-1)?.hours||'—')} h</h2></section></div><section><h3>Coach intelligent</h3>${advice()}</section>`}if(tab==='Sport')sport();if(tab==='Nutrition')v.innerHTML=`<h2>Nutrition</h2><section><h3>${sum('food','kcal')} kcal aujourd’hui</h3><p>Protéines ${sum('food','protein')} g · Glucides ${sum('food','carbs')} g · Lipides ${sum('food','fat')} g</p>${form('food',field('name','Aliment ou repas','text')+field('kcal','Calories')+field('protein','Protéines (g)')+field('carbs','Glucides (g)')+field('fat','Lipides (g)'))}</section><section><h3>Recherche par code-barres</h3><input id="barcode" inputmode="numeric" placeholder="Code EAN"><button onclick="lookup()">Rechercher</button><div id="result"></div><small>Recherche en ligne Open Food Facts. Scanner caméra disponible selon navigateur ; analyse photo non intégrée.</small></section><section><h3>Hydratation : ${sum('water','ml')} ml</h3>${form('water',field('ml','Quantité (ml)'))}</section><section>${history('food',x=>`${esc(x.name)} · ${esc(x.kcal)} kcal`)}</section>`;if(tab==='Corps')v.innerHTML=`<h2>Composition corporelle</h2><section>${form('body',field('weight','Poids (kg)')+'<label>Masse grasse (%) facultatif<input name="fat" type="number" min="0" max="100" step="0.1"></label><label>Tour de taille (cm) facultatif<input name="waist" type="number" min="0" step="0.1"></label>')}</section><section>${history('body',x=>`${esc(x.weight)} kg ${x.fat?' · '+esc(x.fat)+' % MG':''}`)}</section>`;if(tab==='Sommeil')v.innerHTML=`<h2>Sommeil</h2><section>${form('sleep',field('hours','Durée (heures)')+'<label>Qualité<select name="quality"><option>Bonne</option><option>Moyenne</option><option>Mauvaise</option></select></label>')}</section><section>${history('sleep',x=>`${esc(x.hours)} h · ${esc(x.quality)}`)}</section>`;if(tab==='Coach')v.innerHTML=`<h2>Coach intelligent</h2><section>${advice()}<small>Conseils automatiques basés sur des règles, pas une IA générative ni un diagnostic.</small></section>`;if(tab==='Réglages')v.innerHTML=`<h2>Réglages</h2><section><button onclick="backup()">Exporter mes données</button><label>Restaurer une sauvegarde<input type="file" accept="application/json" onchange="restore(this)"></label><p>Les données restent sur cet appareil. Fais des sauvegardes régulières.</p><small>Apple Watch et balance : import dans la section ci-dessous.</small></section>`}
-let sportDate=day(), month=new Date(), sportMode='plan';
-db.settings??={warm:180,rest:30,roundRest:90};
-function calendar(){let y=month.getFullYear(),m=month.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();return `<section><div style="display:flex;justify-content:space-between;align-items:center"><button class="alt" onclick="shiftMonth(-1)">‹</button><b>${month.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</b><button class="alt" onclick="shiftMonth(1)">›</button></div><div class="cal">${['L','M','M','J','V','S','D'].map(x=>`<small>${x}</small>`).join('')}${'<span></span>'.repeat(first)}${Array.from({length:n},(_,i)=>{let d=new Date(y,m,i+1),k=d.toLocaleDateString('sv-SE'),done=db.sport.some(x=>x.date===k);return `<button class="${done?'finished':plan[d.getDay()]==='Repos'?'alt':'planned'} ${k===sportDate?'selected':''}" onclick="pickDate('${k}')">${i+1}${done?' ✓':''}</button>`}).join('')}</div><small>Vert : réalisé · contour : date sélectionnée · gris : repos</small></section>`}
-function shiftMonth(n){month=new Date(month.getFullYear(),month.getMonth()+n,1);render()}
-function pickDate(k){sportDate=k;let p=plan[new Date(k+'T12:00:00').getDay()];if(p.startsWith('Circuit'))chosen=p.slice(-1);render()}
-function sportSettings(e){e.preventDefault();db.settings=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,+v]));save();render()}
-function detailSport(x){return `${esc(x.name)} · ${esc(x.minutes)} min${x.sets?.length?`<details><summary>${x.sets.length} séries</summary>${x.sets.map((a,i)=>`<div class="line">${i+1}. ${esc(a.exercise)} · ${esc(a.reps||'—')} rép. · ${esc(a.load||'—')} kg</div>`).join('')}</details>`:''}`}
-function sport(){let s=db.session;if(!s){v.innerHTML=`<h2>Sport</h2>${calendar()}<section><small>${esc(sportDate)} · ${plan[new Date(sportDate+'T12:00:00').getDay()]}</small><label>Circuit<select onchange="chosen=this.value;render()">${Object.keys(P).map(k=>`<option ${k===chosen?'selected':''}>${k}</option>`)}</select></label>${P[chosen].map(e=>`<div class="line">${e[0]} · ${e[1]}</div>`).join('')}<label>Tours<select id="rounds"><option>2</option><option>3</option></select></label><button onclick="start()">▶ Lancer ma séance</button></section><section><h3>Cardio</h3>${form('sport','<label>Activité<select name="name"><option>Football</option><option>Running</option></select></label>'+field('minutes','Durée (minutes)'))}</section><section><h3>Historique</h3>${history('sport',detailSport)}</section><section><h3>Temps de repos</h3><form onsubmit="sportSettings(event)">${[['warm','Échauffement'],['rest','Entre exercices'],['roundRest','Entre tours']].map(([k,l])=>`<label>${l} (secondes)<input type="number" name="${k}" min="5" max="900" required value="${db.settings[k]}"></label>`).join('')}<button>Enregistrer les réglages</button></form></section>`;return}let e=P[s.c][s.i];v.innerHTML=`<h2>Circuit ${s.c} · Tour ${s.r}/${s.total}</h2><section><small>${s.count}/${s.total*5} séries terminées</small><progress max="${s.total*5}" value="${s.count}" style="width:100%;accent-color:#b9f568"></progress><p>Durée : <span id="elapsed"></span></p>${s.phase==='exercise'?`<h2>${e[0]}</h2><strong class="big">${e[1]}</strong><p>${e[2]}</p><label>Répétitions réalisées<input id="reps" placeholder="Facultatif" inputmode="numeric"></label><label>Charge (kg)<input id="load" type="number" min="0" step="0.5"></label><button onclick="complete()">✓ Exercice terminé</button>`:`<h3>${s.phase==='warm'?'Échauffement':'Récupération'}</h3><strong class="big" id="clock"></strong><p>À suivre : ${e[0]}</p><button onclick="pause()">${s.paused?'Reprendre':'Pause'}</button> <button class="alt" onclick="extend()">+15 s</button> <button class="alt" onclick="next()">Passer</button>`}</section><button class="alt" onclick="if(confirm('Abandonner la séance ?')){db.session=null;save();render()}">Quitter</button>`;tick()}
-function start(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}db.session={c:chosen,i:0,r:1,total:+document.querySelector('#rounds').value,count:0,phase:'warm',end:Date.now()+db.settings.warm*1000,started:Date.now(),sets:[]};save();render()}let audio;function beep(){try{if(audio?.state==='running'){let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=740;g.gain.value=.12;o.start();o.stop(audio.currentTime+.25)}navigator.vibrate?.(200)}catch{}}
-function next(){let s=db.session;s.phase='exercise';s.paused=false;save();render()}function pause(){let s=db.session;if(s.paused){s.end=Date.now()+s.left;s.paused=false}else{s.left=Math.max(0,s.end-Date.now());s.paused=true}save();render()}function extend(){let s=db.session;if(s.paused)s.left+=15000;else s.end+=15000;save();render()}function complete(){let s=db.session;s.sets.push({exercise:P[s.c][s.i][0],reps:document.querySelector('#reps').value,load:document.querySelector('#load').value});s.count++;if(s.i===4&&s.r===s.total){db.sport.push({date:day(),name:'Circuit '+s.c,minutes:Math.round((Date.now()-s.started)/60000),sets:s.sets});db.session=null}else{let rest=s.i===4?db.settings.roundRest:db.settings.rest;if(s.i===4){s.i=0;s.r++}else s.i++;s.phase='rest';s.end=Date.now()+rest*1000;s.paused=false}save();render()}function tick(){let s=db.session;if(!s)return;let el=document.querySelector('#elapsed');if(el)el.textContent=fmt(Math.floor((Date.now()-s.started)/1000));if(s.phase==='exercise')return;let left=Math.max(0,Math.ceil((s.paused?s.left:s.end-Date.now())/1000));let c=document.querySelector('#clock');if(c)c.textContent=fmt(left);if(!left&&!s.paused){beep();if(tab==='Sport')next();else{s.phase='exercise';save()}}}setInterval(tick,250);
-async function lookup(){let code=document.querySelector('#barcode').value.trim(),r=document.querySelector('#result');if(!/^\d{8,14}$/.test(code)){r.textContent='Code invalide';return}r.textContent='Recherche…';try{let j=await(await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json')).json();if(j.status!==1)throw Error();let p=j.product,n=p.nutriments||{};r.innerHTML=`<p>${esc(p.product_name)} — pour 100 g : ${esc(n['energy-kcal_100g']??'inconnu')} kcal, protéines ${esc(n.proteins_100g??'?')} g, glucides ${esc(n.carbohydrates_100g??'?')} g, lipides ${esc(n.fat_100g??'?')} g.</p><small>Reporte les valeurs selon la quantité consommée.</small>`}catch{r.textContent='Produit introuvable ou connexion indisponible.'}}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='my-training-backup.json';a.click();URL.revokeObjectURL(a.href)}async function restore(el){try{let x=JSON.parse(await el.files[0].text());if(!['sport','food','body','sleep','water'].every(k=>Array.isArray(x[k])))throw Error();if(confirm('Remplacer les données actuelles ?')){db=x;db.settings??={warm:180,rest:30,roundRest:90};db.session=null;save();render()}}catch{alert('Sauvegarde invalide')}}render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script><script src="extra.js"></script><script src="v1.js"></script><script src="sync.js?v=12"></script></html>
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101216"><title>My Training AI</title>
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:dark;--bg:#0b1528;--panel:#142440;--line:#34517a;--ink:#f3f7ff;--muted:#b9c9e2;--accent:#bbf575;--blue:#8ed6ff;font:100%/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 75% 0,#173460 0,transparent 30rem),var(--bg);color:var(--ink);min-height:100svh}
+main{max-width:52rem;margin:auto;padding:max(1.7rem,env(safe-area-inset-top)) 1.15rem max(1.75rem,env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.5rem,9vw,4.8rem);line-height:1;letter-spacing:-.07em;margin:.4rem 0 .75rem}h2{font-size:2rem;line-height:1.15;letter-spacing:-.035em;margin:.45rem 0 .8rem}h3{font-size:1.4rem}
+.brand{font-weight:750;color:var(--accent);font-size:.875rem;letter-spacing:.03em}.muted{color:var(--muted)}
+.stack{display:grid;gap:1rem;margin-top:1.25rem}
+.card,fieldset{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1rem;min-width:0;margin:0}
+fieldset{padding-top:.65rem}legend{padding:0 .35rem;font-weight:700}
+.grid,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.75rem}
+label{display:grid;gap:.3rem;font-weight:650}select,input[type=number],input[type=search]{display:block;width:100%;border:1px solid var(--line);border-radius:.65rem;padding:.65rem;background:var(--bg);color:var(--ink);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}.chip{display:flex;align-items:center;gap:.4rem;padding:.45rem .65rem;background:var(--bg);border:1px solid var(--line);border-radius:.7rem;cursor:pointer;min-height:44px}
+.chip:has(input:checked){border-color:var(--accent);color:var(--accent)}input[type=checkbox]{accent-color:var(--accent);width:1rem;height:1rem;margin:0}
+button{font:inherit;font-weight:750;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:.65rem 1rem;border-radius:.75rem;min-height:44px;cursor:pointer}.primary{background:var(--accent);color:#18250c;border-color:transparent}.wide{width:100%}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#plan-list{display:grid;gap:.75rem}#plan-list .card{display:grid;gap:.45rem}#plan-list button{justify-self:start;margin-top:.35rem}
+details[open] summary{margin-bottom:.55rem}summary{cursor:pointer;font-weight:750;min-height:32px}.exercise .fields{margin-top:.7rem}.exercise-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}a{color:var(--blue)}
+#timer{text-align:center}.timer-card{display:grid;gap:.65rem;text-align:center;padding:1.4rem;margin:1.2rem 0}
+#phase{color:var(--accent);margin:0}#timer[data-phase=rest] #phase{color:var(--blue)}
+#clock-exercise{font-size:1.3rem;font-weight:750}#time{font-size:clamp(3.2rem,14vw,6.6rem);font-variant-numeric:tabular-nums;letter-spacing:-.065em;font-weight:850;line-height:1.05;white-space:nowrap;margin:.65rem 0}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}#stop{margin-top:.8rem}#offline{margin-top:1rem;font-size:.875rem}
+
+:root{--bg:#0e151d;--panel:#17222d;--line:#344655;--ink:#f2f6f7;--muted:#a9becb;--accent:#bdf579;--blue:#8ed6ff}
+body{background:radial-gradient(ellipse at 63% -8%,#273f41 0,transparent 36rem),var(--bg)}
+main{max-width:48rem;padding-top:max(2rem,env(safe-area-inset-top))}
+.brand{display:inline-flex;align-items:center;gap:.55rem;font-size:.95rem;letter-spacing:0;color:var(--ink)}.brand::before{content:'';width:.55rem;height:.55rem;border-radius:100%;background:var(--accent)}
+h1{font-size:clamp(2.6rem,9vw,4.35rem);letter-spacing:-.06em;line-height:1.04;margin:.85rem 0 .65rem}
+#compose>.muted{max-width:42ch}
+.card,fieldset{border-radius:1.12rem;padding:1.05rem}
+legend{font-size:1.05rem}
+.chips{margin-top:.65rem}
+.chip{background:#121c24;border-radius:999px;padding:.42rem .88rem;font-weight:600}
+.chip:has(input:checked){background:#243a2d}
+button{border-radius:.8rem}button:disabled{opacity:.52;cursor:default}
+.primary{min-height:50px}
+#plan-list{gap:.9rem}
+#plan-list .card{padding:1.15rem;border-left:3px solid #7fa8a8}
+#plan-list .card:nth-child(2){border-left-color:#9bdab0}
+#plan-list .card:nth-child(3){border-left-color:var(--accent)}
+#plan-list .card p:first-of-type{font-variant-numeric:tabular-nums}
+.exercise summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:.65rem}
+.exercise summary::-webkit-details-marker{display:none}
+.exercise summary::after{content:'+';color:var(--accent);font-size:1.25rem}
+.exercise[open] summary::after{content:'−'}
+.motion-card{margin:.8rem 0 0;padding:.3rem .6rem .65rem;border-radius:.9rem;background:#102131;border:1px solid #31495d}
+.motion-card canvas{width:100%;height:auto;display:block;max-height:17rem;object-fit:contain}
+.motion-caption{display:flex;justify-content:space-around;gap:.5rem;color:#c3d5e0;font-size:.82rem;font-weight:700}
+.timer-card{max-width:36rem;margin:0 auto 1rem;padding:clamp(1rem,5vw,2rem);gap:.45rem}
+#time{font-size:clamp(3.2rem,16vw,7.2rem);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:750;margin:.7rem 0}
+#live-motion .motion-card{max-width:25rem;margin:.5rem auto .7rem}
+#live-motion canvas{max-height:8.5rem}
+@media(min-width:46rem){#plan-list{grid-template-columns:repeat(3,minmax(0,1fr))}#plan-list .card{align-content:start}#plan-list button{width:100%}}
+
+
+:root{color-scheme:light;--bg:#edf1f8;--panel:#fff;--line:#dce4ef;--ink:#151e30;--muted:#4e6078;--accent:#214ce5;--blue:#214ce5}
+body{background:var(--bg);color:var(--ink)}main{max-width:65rem;padding:1rem clamp(1rem,4vw,2.4rem) max(2rem,env(safe-area-inset-bottom))}
+#compose{display:grid;gap:1.05rem}
+.hero{background:#142651;border-radius:1.45rem;color:white;padding:clamp(1.15rem,4vw,2.15rem);display:grid;gap:1.05rem;align-items:center}
+.hero .brand{color:#d8e4ff}.hero .brand::before{background:#adcbff}.hero h1{font-size:clamp(2.45rem,7vw,4.35rem);margin:.55rem 0 .75rem;max-width:11ch}
+.hero p.muted{color:#d5e0fa;max-width:37ch}.hero .motion-card{margin:0}.hero .preview-label{display:block;color:white;font-size:.82rem;margin-bottom:.3rem;font-weight:650}
+.hero #custom{margin-top:1rem;background:white;color:#142651;border:0}
+#composer{margin:0;gap:1rem}.settings{display:grid;gap:1rem}
+.card,fieldset{background:white;border:1px solid var(--line);border-radius:1.15rem;box-shadow:0 6px 17px #2139570b}
+fieldset{padding:1rem}fieldset legend{font-weight:780}fieldset .muted{margin-bottom:.55rem}
+.pickers{display:grid;gap:.8rem}.pick-title{display:block;font-weight:750;margin-bottom:.25rem}
+.picker-options{display:flex;flex-wrap:wrap;gap:.4rem}
+.option{background:#edf1fb;color:#263958;min-height:42px;padding:.4rem .73rem;border:1px solid transparent}
+.option[aria-pressed=true]{background:#214ce5;color:#fff}
+.chip{background:#f4f7fc;border-color:#e1e8f4}.chip:has(input:checked){background:#e8efff;border-color:#6d8bff;color:#183cae}
+button{color:#17284c;background:#eef2fa;border-color:#dbe4f3}.primary{background:#214ce5;color:white;border:0}
+select,input[type=number],input[type=search]{background:#f7f9fd;color:var(--ink);border-color:#d4deed}
+#plans h2,#review h2{margin-top:1rem}#plan-list{gap:1rem}#plan-list .card{border-left:0;border-top:4px solid #6aa295}#plan-list .card:nth-child(2){border-left:0;border-top-color:#5472db}#plan-list .card:nth-child(3){border-left:0;border-top-color:#ad5471}
+.exercise{padding:.8rem}.exercise h3{font-size:1.12rem;margin:.5rem 0 .1rem}.exercise .subtitle{font-size:.875rem}
+.exercise .motion-card{margin:0}.exercise details{margin-top:.65rem}.exercise summary{font-size:.92rem;color:#2043b6}
+.motion-card{border:1px solid #cbd9ed;background:#f4f8ff;border-radius:.9rem;padding:.25rem .4rem .55rem}
+.motion-caption{color:#2b4668}.motion-card canvas{max-height:13rem}
+.timer-card{background:#142651;color:white;border:0}.timer-card .muted{color:#d4dfff}
+#phase,#timer[data-phase=rest] #phase{color:#c3d6ff}#time{letter-spacing:-.08em}
+.timer-card #advance{background:#c9dbff;color:#13264e}
+#offline{margin:0}
+@media(min-width:46rem){.hero{grid-template-columns:1fr minmax(0,1.05fr)}.settings{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.settings .pickers{grid-row:span 2}.composer-submit{justify-self:end;min-width:16rem}#steps{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+
+.muscle-legend{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:.5rem .3rem 0;padding-top:.45rem;border-top:1px solid #d5e0ed;color:#66291f;font-size:.8rem;font-weight:730;text-align:center}
+.muscle-legend::before{content:'';flex:none;width:.65rem;height:.65rem;border-radius:50%;background:#d64428}
+.cardio-legend{color:#2b4668}.cardio-legend::before{background:#2049d9}
+
+:root{color-scheme:dark;--bg:#101216;--panel:#191c22;--line:#393f49;--ink:#f2f4f8;--muted:#bac2ce;--accent:#a9bcff;--blue:#a9bcff}
+body{background:var(--bg);color:var(--ink);font-family:"Inter","Segoe UI",system-ui,sans-serif}
+main{max-width:66rem;padding-top:max(1.25rem,env(safe-area-inset-top))}
+#compose{gap:1.55rem}
+.hero{background:#171a20;border:1px solid var(--line);border-left:4px solid #6f91ff;border-radius:0;padding:clamp(1.15rem,4vw,2.1rem);gap:clamp(1rem,3vw,2.5rem)}
+.hero .brand{color:#d8dfeb;font-size:.81rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+.hero .brand::before{display:none}
+.hero h1{font-size:clamp(2.35rem,6.6vw,4.35rem);font-weight:770;letter-spacing:-.05em;line-height:1.02}
+.hero p.muted{color:var(--muted)}
+.hero #custom{background:transparent;color:var(--ink);border:1px solid #596272}
+h2,h3{letter-spacing:-.025em}
+.card,fieldset{background:var(--panel);border:1px solid var(--line);border-radius:0;box-shadow:none}
+.settings{gap:.9rem}
+.pickers{gap:1rem}
+.pick-title,legend{font-size:.9rem;font-weight:720}
+.picker-options,.chips{gap:.4rem}
+button,.option,.chip,.motion-card,select,input[type=number],input[type=search]{border-radius:2px}
+button,.option{background:#232832;color:var(--ink);border:1px solid #49515e}
+button:enabled:hover,.option:hover{background:#303845}
+.primary,.option[aria-pressed=true]{background:#3258df;border-color:#7896ff;color:#fff}
+.primary:enabled:hover,.option[aria-pressed=true]:hover{background:#294bcb}
+.chip{background:#21252d;border-color:#454d5a;font-weight:620}
+.chip:has(input:checked){background:#26365f;border-color:#859fff;color:#f3f6ff}
+select,input[type=number],input[type=search]{background:#181b22;color:var(--ink);border-color:#505867}
+#plan-list .card{border-top:2px solid #8da49e}#plan-list .card:nth-child(2){border-top-color:#91a9ff}#plan-list .card:nth-child(3){border-top-color:#e48a77}
+.motion-card{background:#e8edf5;border:1px solid #8d99a9}
+.motion-caption{color:#223650}
+.exercise summary{color:#bfcdff;border-top:1px solid var(--line);padding-top:.55rem}
+.exercise summary::after{color:#bfcdff}
+.timer-card{background:#171b23;color:#f6f7fa;border:1px solid #495260;box-shadow:none}
+#phase{color:#a7bcff}#timer[data-phase=rest] #phase{color:#ffad83}
+.timer-card #advance{background:#3258df;color:white}
+#time{font-size:clamp(3.5rem,16vw,7.3rem);letter-spacing:-.08em}
+@media(min-width:46rem){.hero{grid-template-columns:1.1fr 1fr}.settings .pickers{padding:1.25rem}.composer-submit{min-height:54px}}
+
+
+:root{--bg:#11141b;--panel:#1b202a;--line:#343c4a;--ink:#f2f5fa;--muted:#b6c0d0;--accent:#becdff;--blue:#becdff}
+html{scrollbar-color:#556179 var(--bg)}
+main{max-width:60rem}
+.hero{background:#1b2230;border:1px solid #343e51;border-radius:20px;gap:1.15rem;grid-template-columns:1fr;align-items:start}
+.hero h1{font-size:clamp(2.15rem,6.6vw,3.8rem);max-width:15ch}
+.hero .brand{font-size:.875rem;letter-spacing:0;text-transform:none;color:#b8c5dc}
+.hero #custom{background:#273248;border:1px solid #465775;border-radius:10px}
+.card,fieldset{border-radius:15px;border-color:#343d4c;box-shadow:none}
+button,.option,select,input[type=number],input[type=search]{border-radius:9px}
+.chip{border-radius:9px}
+.primary,.option[aria-pressed=true],.timer-card #advance{background:#b9c9ff;border-color:#b9c9ff;color:#14254e}
+.primary:enabled:hover,.option[aria-pressed=true]:hover{background:#cfdaff}
+.settings{gap:.7rem}
+#plan-list .card{border-top-width:1px;border-top-color:var(--line)}
+#plan-list .card:nth-child(2),#plan-list .card:nth-child(3){border-top-color:var(--line)}
+.motion-thumb{display:block;width:min(100%,8.6rem);padding:0;background:#e8edf5;border:1px solid #b5c3d6;border-radius:9px;min-height:44px;overflow:hidden}
+.motion-thumb:enabled:hover{background:#f7faff;border-color:#9bb4ff}
+.motion-thumb .motion-card{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.motion-thumb canvas,#live-motion .motion-thumb canvas{display:block;width:100%;height:auto;max-height:4rem;object-fit:contain}
+.motion-thumb .motion-caption,.motion-thumb .muscle-legend{display:none}
+.exercise-main{display:grid;grid-template-columns:minmax(5.5rem,7rem) minmax(0,1fr);align-items:center;gap:.7rem}
+.exercise-main h3{margin:0;font-size:1.05rem}
+.exercise-main .subtitle{margin-top:.18rem}
+.exercise-muscles{margin-top:.25rem;font-size:.78rem;color:#ffc1ab;font-weight:650}
+#live-motion .motion-thumb{margin:.5rem auto}
+.dialog-box{width:min(92vw,37rem);border:1px solid #526079;border-radius:17px;background:#1c2330;color:var(--ink);padding:1rem}
+.dialog-box::backdrop{background:#080b13c9}
+.dialog-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.65rem}
+.dialog-top h2{font-size:1.3rem;margin:0}
+.dialog-box .motion-card{margin:0}
+.dialog-box canvas{max-height:15rem}
+@media(min-width:46rem){.hero{grid-template-columns:1fr auto}.hero-example{flex-direction:column;align-items:flex-start}.hero .preview-label{order:0}}
+
+@media(min-width:46rem){.hero{grid-template-columns:1fr}}
+.gear-row{display:flex;align-items:center;gap:.45rem;margin-top:.35rem}
+.gear-row select{min-width:0;flex:1}
+.gear-list{margin-top:.65rem;display:flex;flex-wrap:wrap;gap:.45rem}
+.gear-item{display:flex;align-items:center;gap:.4rem;padding:.2rem .25rem .2rem .6rem;border:1px solid var(--line);border-radius:8px;font-size:.9rem}
+.gear-item button{padding:0 .45rem;min-height:44px;min-width:44px}
+#gear-note{margin:.5rem 0 0;font-size:.84rem}
+
+.gear-details{display:grid;gap:.65rem;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--line)}
+.gear-details input{display:block;width:100%;margin-top:.25rem;padding:.65rem;background:#181b22;color:var(--ink);border:1px solid #505867;border-radius:9px;font:inherit}
+.gear-weights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#band-add,#weights-add{margin-top:.45rem}
+#gear-detail-note:empty{display:none}
+.gear-spec{margin-top:.2rem;color:#c5d2f3;font-size:.81rem}
+
+main{max-width:48rem}
+#compose{gap:1.75rem}
+.wizard-header{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap}
+.wizard-header .brand{color:var(--ink);font-weight:750}
+.wizard-header .brand::before{display:none}
+.text-button{background:transparent;border-color:transparent;padding-inline:.5rem;color:var(--accent)}
+.wizard{display:grid;gap:1.25rem}
+.wizard-progress{display:grid;gap:.45rem;color:var(--muted);font-size:.875rem}
+.wizard-progress progress{width:100%;height:.3rem;accent-color:#b9c9ff;border:0}
+.wizard-page h1{font-size:clamp(2rem,7vw,3.55rem);margin:.1rem 0 .45rem;letter-spacing:-.05em}
+.wizard-page>.muted{margin-bottom:1.15rem;max-width:46ch}
+.wizard-page .pickers{padding:0;border:0;background:transparent;gap:1.15rem}
+.wizard .option{min-height:44px}
+.wizard-actions{display:flex;align-items:center;gap:.75rem;padding-top:1rem;border-top:1px solid var(--line)}
+.wizard-actions .primary{margin-left:auto}
+.equipment-panel{padding:.8rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.equipment-panel summary{cursor:pointer;font-weight:650;min-height:36px}
+#plan-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+#duration-more{margin-top:.4rem}#structure-help{margin-top:.45rem;font-size:.88rem}.wizard-page:not([data-active="true"]){display:none!important}.motion-cue{padding:.5rem .3rem .1rem;color:#253653;font-size:.88rem;text-align:left}</style></head>
+<body><main>
+<section id="compose">
+<header class="wizard-header">
+<p class="brand">My Training AI</p>
+<button id="custom" class="text-button" type="button">Créer ma propre séance</button>
+</header>
+<form id="composer" class="wizard">
+<div class="wizard-progress"><p id="step-progress" aria-live="polite">Étape 1 sur 3</p><progress id="step-bar" value="1" max="3" aria-label="Progression"></progress></div>
+<section class="wizard-page" id="step-format" data-active="true">
+<h1 tabindex="-1">Format de la séance</h1>
+<p class="muted">Choisis le temps, le nombre d’exercices et le type d’entraînement.</p>
+<div class="card pickers">
+<div><span class="pick-title" id="duration-label">Durée maximale</span><select id="minutes" hidden><option>10</option><option>15</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select><div id="duration-options" class="picker-options" role="group" aria-labelledby="duration-label"></div><button id="duration-more" class="option" type="button" aria-label="Ajouter 15 minutes au-delà de 60 minutes">+ 15 min</button></div>
+<div><span class="pick-title" id="count-label">Nombre d’exercices</span><select id="count" hidden><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><div id="count-options" class="picker-options" role="group" aria-labelledby="count-label"></div></div>
+<div><span class="pick-title" id="type-label">Type de séance</span><select id="type" hidden><option value="mixed">Mixte</option><option value="strength">Renforcement</option><option value="cardio">Cardio</option><option value="core">Gainage</option></select><div id="type-options" class="picker-options" role="group" aria-labelledby="type-label"></div></div>
+<div><span class="pick-title" id="structure-label">Organisation</span><select id="structure" hidden><option value="sets">Séries</option><option value="circuit">Circuit</option></select><div id="structure-options" class="picker-options" role="group" aria-labelledby="structure-label"></div><p id="structure-help" class="muted"></p></div>
+<div><span class="pick-title" id="intensity-label">Intensité de la séance</span><select id="intensity" hidden><option value="">Comparer les trois</option><option>Douce</option><option>Modérée</option><option>Intense</option></select><div id="intensity-options" class="picker-options" role="group" aria-labelledby="intensity-label"></div></div>
+</div>
+</section>
+<section class="wizard-page" id="step-muscles" hidden inert>
+<h1 tabindex="-1">Zones à travailler</h1>
+<p class="muted">Choisis une ou plusieurs zones. Laisse vide pour une séance générale.</p>
+<div id="muscles" class="chips"></div>
+</section>
+<section class="wizard-page" id="step-equipment" hidden inert>
+<h1 tabindex="-1">Matériel disponible</h1>
+<p id="gear-summary" class="muted"></p>
+<details class="equipment-panel"><summary>Gérer mon matériel</summary>
+<label for="gear-picker">Ajouter du matériel</label>
+<div class="gear-row"><select id="gear-picker"></select><button id="gear-add" type="button">Ajouter</button></div>
+<div id="gear-list" class="gear-list"></div>
+<div id="gear-details" class="gear-details" hidden>
+<div id="band-settings" hidden>
+<label for="band-resistance">Résistance de l’élastique</label>
+<input id="band-resistance" type="text" maxlength="120" placeholder="Ex. 15–25 kg ou forte" autocomplete="off">
+<button id="band-add" type="button">Ajouter cet élastique</button>
+<div id="band-list" class="gear-list"></div>
+</div>
+<div id="weight-settings" hidden>
+<p class="pick-title">Poids par haltère dans ce jeu</p>
+<div class="gear-weights">
+<label for="weight-min">Minimum (kg)<input id="weight-min" type="text" inputmode="decimal" maxlength="10" placeholder="Ex. 2,5" autocomplete="off"></label>
+<label for="weight-max">Maximum (kg)<input id="weight-max" type="text" inputmode="decimal" maxlength="10" placeholder="Ex. 10" autocomplete="off"></label>
+</div>
+<button id="weights-add" type="button">Ajouter ce jeu d’haltères</button>
+<div id="weights-list" class="gear-list"></div>
+</div>
+<p id="gear-detail-note" class="muted" role="status"></p>
+</div>
+<p id="gear-note" class="muted" role="status"></p></details>
+</section>
+<div class="wizard-actions">
+<button id="step-back" type="button" class="text-button" hidden>Retour</button>
+<button id="step-next" class="primary" type="submit">Continuer</button>
+</div></form>
+<p id="offline" class="muted" hidden>Disponible hors ligne sur cet appareil.</p>
+</section>
+<section id="plans" hidden><button id="back-compose">Modifier mes critères</button><h2 id="plans-title" tabindex="-1">Choisir une intensité</h2><p id="empty" class="card" role="status" hidden></p><div id="plan-list"></div></section>
+<section id="review" hidden><button id="back-plans">Retour</button><h2 id="review-title" tabindex="-1"></h2><p id="estimate" class="muted"></p><form id="review-form" class="stack"><div id="steps" class="stack"></div><fieldset><legend>Ajouter un exercice</legend><label>Rechercher dans le catalogue<input id="exercise-search" type="search" placeholder="Nom, matériel ou muscle"></label><label>Exercice<select id="exercise-picker"></select></label><button id="add-exercise" type="button">Ajouter à ma séance</button></fieldset><button id="start-plan" class="primary" type="submit">Démarrer la séance</button></form></section>
+<section id="timer" hidden><div class="card timer-card"><h2 id="phase" tabindex="-1" aria-live="polite"></h2><p id="clock-exercise"></p><p id="progress" class="muted"></p><p id="time" role="timer"></p><p id="side"></p><div id="live-motion" hidden></div><div class="actions"><button id="pause">Pause</button><button id="extra">+15 s</button></div><button id="advance" class="primary wide">Série terminée</button></div><button id="stop">Quitter la séance</button></section>
+</main>
+<dialog id="stop-dialog" class="dialog-box" aria-labelledby="stop-title">
+<div class="dialog-top"><h2 id="stop-title">Quitter la séance ?</h2></div>
+<p class="muted">Le chrono s’arrêtera et tu reviendras à ta séance.</p>
+<div class="wizard-actions"><button id="stop-cancel" type="button" autofocus>Continuer la séance</button><button id="stop-confirm" class="primary" type="button">Quitter</button></div>
+</dialog>
+<dialog id="motion-dialog" class="dialog-box" aria-labelledby="motion-title">
+<div class="dialog-top"><h2 id="motion-title"></h2><form method="dialog"><button>Fermer</button></form></div>
+<div id="motion-large"></div>
+</dialog><script type="application/json" id="catalog">[["E01", "Squat sur chaise", "Jambes", "Chaise", "Répétitions", "Squat", "Débutant", "https://www.nhs.uk/live-well/exercise/strength-exercises/"], ["E02", "Pompes inclinées", "Pectoraux et triceps", "Support stable", "Répétitions", "Poussée horizontale", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E03", "Tirage horizontal", "Dos", "Élastique", "Répétitions", "Tirage horizontal", "Débutant", "https://contentcdn.eacefitness.com/July2025/ACEWorkoutBuilder_ResistanceBand.pdf#page=3"], ["E04", "Pont fessier", "Fessiers", "Poids du corps", "Répétitions", "Extension de hanche", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E05", "Planche avant", "Abdominaux", "Tapis de yoga", "Durée", "Anti-extension", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E06", "Fente arrière", "Jambes", "Poids du corps", "Répétitions par côté", "Fente", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E07", "Soulevé de terre roumain", "Ischio-jambiers et fessiers", "Haltères", "Répétitions", "Charnière de hanche", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E08", "Développé au sol", "Pectoraux et triceps", "Haltères", "Répétitions", "Poussée horizontale", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E09", "Tirage à un bras", "Dos", "Haltères", "Répétitions par côté", "Tirage horizontal", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E10", "Marche active", "Cardio", "Poids du corps", "Durée", "Cardio", "Débutant", "https://www.nhs.uk/live-well/exercise/walking-for-health/"], ["E11", "Squat libre", "Jambes", "Poids du corps", "Répétitions", "Squat", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E12", "Squat sumo", "Jambes", "Poids du corps", "Répétitions", "Squat", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E13", "Squat avec pause", "Jambes", "Poids du corps", "Répétitions", "Squat", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E14", "Squat sauté", "Jambes", "Poids du corps", "Répétitions", "Pliométrie", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E15", "Fente avant", "Jambes", "Poids du corps", "Répétitions par côté", "Fente", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E16", "Fente latérale", "Jambes", "Poids du corps", "Répétitions par côté", "Fente", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E17", "Fente statique", "Jambes", "Poids du corps", "Répétitions par côté", "Fente", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E18", "Chaise contre le mur", "Quadriceps", "Poids du corps", "Durée", "Isométrie", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E19", "Montée sur pointes", "Mollets", "Poids du corps", "Répétitions", "Extension de cheville", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E20", "Montée sur pointes sur une jambe", "Mollets", "Poids du corps", "Répétitions par côté", "Extension de cheville", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E21", "Pompes au mur", "Pectoraux et triceps", "Poids du corps", "Répétitions", "Poussée horizontale", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E22", "Pompes sur les genoux", "Pectoraux et triceps", "Poids du corps", "Répétitions", "Poussée horizontale", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E23", "Pompes classiques", "Pectoraux et triceps", "Poids du corps", "Répétitions", "Poussée horizontale", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E24", "Pompes mains rapprochées", "Triceps et pectoraux", "Poids du corps", "Répétitions", "Poussée horizontale", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E25", "Pompes en V", "Épaules et triceps", "Poids du corps", "Répétitions", "Poussée verticale", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E26", "Jumping jacks", "Cardio", "Poids du corps", "Durée", "Cardio", "Débutant", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E27", "Montées de genoux", "Cardio", "Poids du corps", "Durée", "Cardio", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E28", "Burpee sans pompe", "Corps entier", "Poids du corps", "Durée", "Cardio", "Intermédiaire", "https://www.acefitness.org/resources/everyone/exercise-library/"], ["E29", "Pont fessier sur une jambe", "Fessiers", "Tapis de yoga", "Répétitions par côté", "Extension de hanche", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E30", "Abduction de hanche allongée", "Fessiers", "Tapis de yoga", "Répétitions par côté", "Abduction de hanche", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E31", "Coquillage sans charge", "Fessiers", "Tapis de yoga", "Répétitions par côté", "Rotation de hanche", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E32", "Bird dog", "Tronc", "Tapis de yoga", "Répétitions par côté", "Stabilité du tronc", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E33", "Dead bug", "Tronc", "Tapis de yoga", "Répétitions par côté", "Anti-extension", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E34", "Planche sur les genoux", "Abdominaux", "Tapis de yoga", "Durée", "Anti-extension", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E35", "Planche latérale sur les genoux", "Obliques", "Tapis de yoga", "Durée par côté", "Anti-inclinaison", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E36", "Planche latérale", "Obliques", "Tapis de yoga", "Durée par côté", "Anti-inclinaison", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E37", "Planche avec toucher d’épaule", "Tronc et épaules", "Tapis de yoga", "Répétitions par côté", "Anti-rotation", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E38", "Hollow hold", "Abdominaux", "Tapis de yoga", "Durée", "Anti-extension", "Avancé", "https://www.strengthlog.com/exercise-directory/"], ["E39", "Crunch", "Abdominaux", "Tapis de yoga", "Répétitions", "Flexion du tronc", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E40", "Crunch inversé", "Abdominaux", "Tapis de yoga", "Répétitions", "Flexion du tronc", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E41", "Crunch bicyclette", "Obliques", "Tapis de yoga", "Répétitions par côté", "Rotation du tronc", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E42", "Mountain climbers", "Tronc et cardio", "Tapis de yoga", "Durée", "Cardio", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E43", "Suspension passive", "Prise", "Barre de traction", "Durée", "Suspension", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E44", "Traction scapulaire", "Dos et épaules", "Barre de traction", "Répétitions", "Tirage vertical", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E45", "Traction en pronation", "Dos et biceps", "Barre de traction", "Répétitions", "Tirage vertical", "Avancé", "https://www.strengthlog.com/exercise-directory/"], ["E46", "Traction en supination", "Dos et biceps", "Barre de traction", "Répétitions", "Tirage vertical", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E47", "Traction prise neutre", "Dos et biceps", "Barre de traction", "Répétitions", "Tirage vertical", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E48", "Traction en descente lente", "Dos et biceps", "Barre de traction", "Répétitions", "Tirage vertical", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E49", "Relevé de genoux suspendu", "Abdominaux", "Barre de traction", "Répétitions", "Flexion de hanche", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E50", "Relevé de jambes suspendu", "Abdominaux", "Barre de traction", "Répétitions", "Flexion de hanche", "Avancé", "https://www.strengthlog.com/exercise-directory/"], ["E51", "Traction pronation assistée à l’élastique", "Dos et biceps", "Barre de traction et élastique", "Répétitions", "Tirage vertical", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E52", "Traction supination assistée à l’élastique", "Dos et biceps", "Barre de traction et élastique", "Répétitions", "Tirage vertical", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E53", "Squat à l’élastique", "Jambes", "Élastique", "Répétitions", "Squat", "Débutant", "https://contentcdn.eacefitness.com/July2025/ACEWorkoutBuilder_ResistanceBand.pdf#page=3"], ["E54", "Soulevé de terre à l’élastique", "Ischio-jambiers et fessiers", "Élastique", "Répétitions", "Charnière de hanche", "Débutant", "https://contentcdn.eacefitness.com/July2025/ACEWorkoutBuilder_ResistanceBand.pdf#page=3"], ["E55", "Développé poitrine à l’élastique", "Pectoraux et triceps", "Élastique", "Répétitions", "Poussée horizontale", "Débutant", "https://contentcdn.eacefitness.com/July2025/ACEWorkoutBuilder_ResistanceBand.pdf#page=3"], ["E56", "Développé épaules à l’élastique", "Épaules et triceps", "Élastique", "Répétitions", "Poussée verticale", "Intermédiaire", "https://contentcdn.eacefitness.com/July2025/ACEWorkoutBuilder_ResistanceBand.pdf#page=3"], ["E57", "Curl biceps à l’élastique", "Biceps", "Élastique", "Répétitions", "Flexion du coude", "Débutant", "https://contentcdn.eacefitness.com/July2025/ACEWorkoutBuilder_ResistanceBand.pdf#page=3"], ["E58", "Extension triceps à l’élastique", "Triceps", "Élastique", "Répétitions", "Extension du coude", "Débutant", "https://contentcdn.eacefitness.com/July2025/ACEWorkoutBuilder_ResistanceBand.pdf#page=3"], ["E59", "Tirage vertical à l’élastique", "Dos", "Élastique", "Répétitions", "Tirage vertical", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E60", "Écarté horizontal à l’élastique", "Arrière des épaules", "Élastique", "Répétitions", "Abduction horizontale", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E61", "Abduction de hanche à l’élastique", "Fessiers", "Élastique", "Répétitions par côté", "Abduction de hanche", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E62", "Rotation haute vers basse à l’élastique", "Obliques", "Élastique", "Répétitions par côté", "Rotation du tronc", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E63", "Rotation basse vers haute à l’élastique", "Obliques", "Élastique", "Répétitions par côté", "Rotation du tronc", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E64", "Rotation horizontale à l’élastique", "Obliques", "Élastique", "Répétitions par côté", "Rotation du tronc", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E65", "Pallof press à l’élastique", "Tronc", "Élastique", "Répétitions par côté", "Anti-rotation", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E66", "Squat assisté TRX", "Jambes", "Sangles TRX", "Répétitions", "Squat", "Débutant", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E67", "Squat sur une jambe assisté TRX", "Jambes", "Sangles TRX", "Répétitions par côté", "Squat", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E68", "Fente arrière TRX", "Jambes", "Sangles TRX", "Répétitions par côté", "Fente", "Débutant", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E69", "Tirage bas TRX", "Dos et biceps", "Sangles TRX", "Répétitions", "Tirage horizontal", "Débutant", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E70", "Tirage à un bras TRX", "Dos et biceps", "Sangles TRX", "Répétitions par côté", "Tirage horizontal", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E71", "Développé poitrine TRX", "Pectoraux et triceps", "Sangles TRX", "Répétitions", "Poussée horizontale", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E72", "Curl biceps TRX", "Biceps", "Sangles TRX", "Répétitions", "Flexion du coude", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E73", "Extension triceps TRX", "Triceps", "Sangles TRX", "Répétitions", "Extension du coude", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E74", "Flexion des jambes TRX", "Ischio-jambiers", "Sangles TRX", "Répétitions", "Flexion du genou", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E75", "Planche TRX", "Tronc", "Sangles TRX", "Durée", "Anti-extension", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E76", "Genoux vers la poitrine TRX", "Abdominaux", "Sangles TRX", "Répétitions", "Flexion de hanche", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E77", "Montée du bassin en V TRX", "Abdominaux et épaules", "Sangles TRX", "Répétitions", "Flexion de hanche", "Avancé", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E78", "Mountain climbers TRX", "Tronc et cardio", "Sangles TRX", "Durée", "Cardio", "Avancé", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E79", "Écarté poitrine TRX", "Pectoraux", "Sangles TRX", "Répétitions", "Adduction horizontale", "Avancé", "https://www.trxtraining.com/blogs/news/trx-exercises"], ["E80", "Tirage haut TRX", "Dos et arrière des épaules", "Sangles TRX", "Répétitions", "Tirage horizontal", "Intermédiaire", "https://www.trxtraining.com/blogs/news/trx-small-space-workout"], ["E81", "Squat gobelet", "Jambes", "Haltères", "Répétitions", "Squat", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E82", "Fente arrière avec haltères", "Jambes", "Haltères", "Répétitions par côté", "Fente", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E83", "Fente statique avec haltères", "Jambes", "Haltères", "Répétitions par côté", "Fente", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E84", "Soulevé de terre roumain sur une jambe", "Ischio-jambiers et fessiers", "Haltères", "Répétitions par côté", "Charnière de hanche", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E85", "Montée sur pointes avec haltères", "Mollets", "Haltères", "Répétitions", "Extension de cheville", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E86", "Développé épaules debout", "Épaules et triceps", "Haltères", "Répétitions", "Poussée verticale", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E87", "Développé épaules à un bras", "Épaules et triceps", "Haltères", "Répétitions par côté", "Poussée verticale", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E88", "Développé Arnold", "Épaules et triceps", "Haltères", "Répétitions", "Poussée verticale", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E89", "Élévation latérale", "Épaules", "Haltères", "Répétitions", "Abduction d’épaule", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E90", "Élévation frontale", "Épaules", "Haltères", "Répétitions", "Flexion d’épaule", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E91", "Oiseau buste penché", "Arrière des épaules", "Haltères", "Répétitions", "Abduction horizontale", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E92", "Haussement d’épaules", "Trapèzes", "Haltères", "Répétitions", "Élévation scapulaire", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E93", "Tirage penché à deux haltères", "Dos et biceps", "Haltères", "Répétitions", "Tirage horizontal", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E94", "Curl biceps", "Biceps", "Haltères", "Répétitions", "Flexion du coude", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E95", "Curl marteau", "Biceps et avant-bras", "Haltères", "Répétitions", "Flexion du coude", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E96", "Curl concentration", "Biceps", "Haltères", "Répétitions par côté", "Flexion du coude", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E97", "Extension triceps au-dessus de la tête", "Triceps", "Haltères", "Répétitions", "Extension du coude", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E98", "Extension triceps buste penché", "Triceps", "Haltères", "Répétitions par côté", "Extension du coude", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E99", "Flexion des poignets", "Avant-bras", "Haltères", "Répétitions", "Flexion du poignet", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E100", "Extension des poignets", "Avant-bras", "Haltères", "Répétitions", "Extension du poignet", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E101", "Marche du fermier", "Prise et tronc", "Haltères", "Durée", "Port de charge", "Débutant", "https://www.strengthlog.com/exercise-directory/"], ["E102", "Marche avec un haltère d’un côté", "Obliques et prise", "Haltères", "Durée par côté", "Anti-inclinaison", "Intermédiaire", "https://www.strengthlog.com/exercise-directory/"], ["E103", "Déroulé à genoux vers un mur", "Abdominaux", "Roulette abdominale et tapis", "Répétitions", "Anti-extension", "Intermédiaire", "https://www.strengthlog.com/core-exercises/"], ["E104", "Déroulé à genoux", "Abdominaux", "Roulette abdominale et tapis", "Répétitions", "Anti-extension", "Intermédiaire", "https://www.strengthlog.com/core-exercises/"], ["E105", "Déroulé debout", "Abdominaux", "Roulette abdominale et tapis", "Répétitions", "Anti-extension", "Avancé", "https://www.strengthlog.com/core-exercises/"]]</script><script>const $ = id => document.getElementById(id);
+const gear = [['Tapis','Tapis de yoga'],['Barre de traction','Barre de traction'],['Élastique','Élastique'],['Sangles TRX','Sangles TRX'],['Haltères','Haltères'],['Roulette abdominale','Roulette abdominale'],['Support','Chaise ou support stable']];
+const muscles = [['legs','Jambes et fessiers'],['back','Dos'],['chest','Pectoraux'],['shoulders','Épaules'],['arms','Bras'],['core','Abdos']];
+const profiles = [
+  {name:'Douce', reps:6, effort:20, rest:60, sets:2},
+  {name:'Modérée', reps:9, effort:30, rest:45, sets:3},
+  {name:'Intense', reps:12, effort:45, rest:30, sets:5}
+];
+const normalize = value => value.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{Diacritic}/gu,'');
+const equipment = raw => {
+  const name = normalize(raw);
+  return gear.flatMap(([key]) => normalize(key) === 'support'
+    ? (/chaise|support/.test(name) ? [key] : [])
+    : name.includes(normalize(key)) ? [key] : []);
+};
+const groups = raw => {
+  const name = normalize(raw);
+  return [['legs',/jambe|fessier|ischio|mollet|quadriceps/],['back',/dos|trapeze/],['chest',/pectoraux/],
+    ['shoulders',/epaule/],['arms',/bras|biceps|triceps|prise/],['core',/abdominaux|tronc|obliques/]]
+    .filter(([,pattern]) => pattern.test(name)).map(([key]) => key);
+};
+const catalog = JSON.parse($('catalog').textContent).map(([id,name,zone,material,measure,family,level,source]) => ({
+  id,name,zone,material,family,level,source,gear:equipment(material),groups:groups(zone),
+  timed:measure.startsWith('Durée'), sides:measure.includes('par côté'), cardio:/Cardio|Pliométrie/.test(family)
+}));
+const duration = steps => steps.reduce((total,x) => total + x.sets*(x.target*(x.exercise.timed?1:3)*(x.exercise.sides?2:1)+x.rest),0) - (steps.at(-1)?.rest ?? 0);
+function orderedSteps(steps,structure){
+  if(structure!=='circuit')return steps;
+  const rounds=Math.max(0,...steps.map(step=>step.sets));
+  return Array.from({length:rounds},(_,index)=>steps
+    .filter(step=>step.sets>index)
+    .map(step=>({...step,sets:1,round:index+1,rounds}))).flat();
+}
+function planDuration(plan){
+  return duration(orderedSteps(plan.steps,plan.structure));
+}
+const clearMotionIds = new Set((
+  'E01 E02 E04 E05 E06 E07 E08 E10 E11 E12 E14 E15 E16 E17 E18 E21 E22 E23 E25 E26 E27 E29 E30 E32 E34 E35 E36 E38 E39 E40 E42 E43 E45 E46 E47 E48 E49 E50 E51 E52 E53 E54 E56 E57 E66 E67 E68 E69 E71 E74 E75 E76 E77 E81 E82 E83 E84 E86 E87 E89 E90 E93 E94 E97 E101 E103 E104 E105'
+).split(' '));
+function illustrationPriority(exercise){
+  if(clearMotionIds.has(exercise.id))return 0;
+  return exercise.id==='E60'?2:1;
+}
+const demandingMovements=new Set('E14 E23 E24 E25 E28 E37 E42 E45 E46 E47 E67 E69 E71 E74 E76 E77 E78 E81 E82 E83 E84 E93'.split(' '));
+function chooseExercises(filters,active,intense) {
+  const selected = [];
+  const pattern = x => {
+    if (x.cardio) return 'cardio';
+    if (/poussee|adduction horizontale/.test(normalize(x.family))) return 'push';
+    if (/tirage/.test(normalize(x.family))) return 'pull';
+    if (x.groups.includes('legs')) return 'legs';
+    if (x.groups.includes('core')) return 'core';
+    return x.family;
+  };
+  const supported = new Set(active.map(pattern));
+  const variety = filters.type==='mixed' || filters.type==='strength';
+  const wanted = filters.muscles.length ? filters.muscles : muscles.map(([id])=>id);
+  let uncovered = new Set(wanted);
+  while (selected.length<filters.count) {
+    if (!uncovered.size) uncovered = new Set(wanted);
+    const score = x => (intense&&demandingMovements.has(x.id)?12:0) + 13*x.groups.filter(m=>uncovered.has(m)).length
+      - 10*selected.filter(y=>y.family===x.family).length
+      + (variety && supported.size>1 && !selected.some(y=>pattern(y)===pattern(x)) ? 14 : 0)
+      - (x.family==='Isométrie' && filters.type==='mixed' ? 3 : 0)
+      + (filters.type==='mixed' && x.cardio && !selected.some(y=>y.cardio) ? 7 : 0);
+    active.sort((a,b)=>illustrationPriority(a)-illustrationPriority(b) || score(b)-score(a)
+      || a.id.localeCompare(b.id,'fr',{numeric:true}));
+    const exercise = active.shift();
+    selected.push(exercise);
+    exercise.groups.forEach(m=>uncovered.delete(m));
+  }
+  return selected;
+}
+const lightVariants=new Set(['E01','E02','E21','E22','E34','E35']);
+function propose(filters, exercises = catalog) {
+  const active = exercises.filter(x => x.gear.every(g=>filters.gear.includes(g))
+    && (!filters.muscles.length || x.groups.some(m=>filters.muscles.includes(m)))
+    && (filters.type==='mixed' || (filters.type==='cardio' ? x.cardio : !x.cardio && (filters.type!=='core' || x.groups.includes('core')))));
+  if(active.length < filters.count) return {available:active.length, plans:[]};
+  const budget = filters.minutes*60;
+  const selectedProfiles=filters.intensity ? profiles.filter(profile=>profile.name===filters.intensity) : profiles;
+  const plans = selectedProfiles.flatMap(profile => {
+    const eligible = active.filter(exercise=>profile.name!=='Intense'||!lightVariants.has(exercise.id));
+    if(eligible.length<filters.count)return [];
+    const selected=chooseExercises(filters,eligible,profile.name==='Intense');
+    const steps = selected.map(exercise=>({exercise,sets:1,target:exercise.timed?profile.effort:profile.reps,rest:profile.rest}));
+    if (duration(steps)>budget) {
+      // Shorten the recovery intervals uniformly in a tight session.
+      const excess = duration(steps)-budget;
+      const shortened = Math.max(10, profile.rest-Math.ceil(excess/(steps.length-1)));
+      steps.forEach(step=>{step.rest=shortened;});
+    }
+    const plan={name:profile.name,steps,structure:filters.structure||'sets'};
+    for(let round=1;round<profile.sets;round++){
+      if(plan.structure==='circuit'){
+        steps.forEach(step=>step.sets++);
+        if(planDuration(plan)>budget){steps.forEach(step=>step.sets--);break;}
+      }else{
+        for(const step of steps){
+          step.sets++;
+          if(planDuration(plan)>budget)step.sets--;
+        }
+      }
+    }
+    return plan;
+  });
+  return {available:active.length, plans:plans.filter(plan=>planDuration(plan)<=budget)};
+}
+
+function createClock(steps, now) {
+  const clock = {steps,index:0,set:1,side:1,phase:'effort',due:null,paused:null};
+  startEffort(clock,now);
+  return clock;
+}
+const current = clock => clock.steps[clock.index];
+function startEffort(clock, now) {
+  clock.phase='effort';
+  const step = current(clock);
+  clock.due=step.exercise.timed ? now+step.target*1000 : null;
+}
+function nextEffort(clock, now) {
+  if(clock.set===current(clock).sets){clock.index++;clock.set=1;}else clock.set++;
+  clock.side=1;
+  startEffort(clock,now);
+}
+function advance(clock, now, skip=false) {
+  if(clock.phase==='done')return;
+  clock.paused=null;
+  clock.due=null;
+  const step=current(clock);
+  if(clock.phase==='rest'){ nextEffort(clock,now);return; }
+  if(step.exercise.timed && step.exercise.sides && clock.side===1 && !skip){
+    clock.side=2;startEffort(clock,now);return;
+  }
+  if(clock.index===clock.steps.length-1 && clock.set===step.sets){clock.phase='done';return;}
+  if(step.rest){clock.phase='rest';clock.due=now+step.rest*1000;}
+  else nextEffort(clock,now);
+}
+function tick(clock, now) {
+  while(clock.due!==null && clock.due<=now) advance(clock,clock.due);
+}
+function togglePause(clock,now) {
+  if(clock.paused!==null){clock.due=now+clock.paused;clock.paused=null;}
+  else if(clock.due!==null){clock.paused=Math.max(0,clock.due-now);clock.due=null;}
+}
+function addTime(clock) {
+  if(clock.paused!==null)clock.paused+=15000;
+  else if(clock.due!==null)clock.due+=15000;
+}
+function node(tag,text,className){
+  const element=document.createElement(tag);
+  element.textContent=text;
+  if(className)element.className=className;
+  return element;
+}
+function chips(container,values){
+  for(const [value,label] of values){
+    const wrapper=node('label','','chip');
+    const input=node('input','');input.type='checkbox';input.value=value;
+    wrapper.append(input,node('span',label));
+    container.append(wrapper);
+  }
+}
+function picks(id){return Array.from($(id).querySelectorAll('input:checked'),x=>x.value);}
+function clockText(seconds){return [Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':');}
+let plan, clock, interval, audio, wakeLock, wakePending=false;
+const screens=['compose','plans','review','timer'];
+function show(id){
+  screens.forEach(screen=>{$(screen).hidden=screen!==id;});
+  window.scrollTo(0,0);
+  $(id).querySelector('h2, h1')?.focus({preventScroll:true});
+}
+// Each frame lists head, shoulder, hip, elbow, hand, knee, foot, then optional far-side joints.
+const poses = {
+ stand:[50,15,50,27,50,54,57,42,59,57,52,73,55,92,42,42,40,58,47,73,45,92],
+ squat:[60,33,57,43,40,65,68,46,80,40,63,69,57,92,63,53,75,47,56,70,50,92],
+ wide:[50,14,50,25,50,53,56,40,53,49,65,74,71,92,44,40,47,49,35,74,29,92],
+ wideLow:[50,32,50,42,50,66,57,49,53,55,70,71,73,92,43,49,47,55,30,71,27,92],
+ raised:[50,8,50,19,50,48,64,28,69,39,58,65,60,81,39,29,36,39,44,64,40,81],
+ lunge:[54,14,54,25,51,53,58,40,59,53,66,71,69,92,48,43,47,56,31,72,23,92],
+ lungeLow:[56,34,55,44,51,65,60,56,62,68,70,68,69,92,49,56,46,66,39,87,23,92],
+ lateral:[62,27,61,37,61,63,68,47,62,59,76,68,76,92,55,48,60,59,43,76,23,92],
+ calf:[50,10,50,22,50,48,57,39,59,51,52,68,58,92,43,39,41,51,48,68,50,90],
+ singleStand:[53,15,53,27,51,53,66,39,71,49,52,72,54,92,44,38,38,49,36,69,38,80],
+ singleSquat:[64,31,57,43,41,64,69,46,83,42,61,68,54,92,64,53,77,50,28,73,22,86],
+ singleCalf:[53,9,53,21,51,47,66,33,71,43,52,67,57,92,44,32,38,43,36,63,38,74],
+ wallHigh:[64,19,59,30,46,52,75,36,88,36,41,72,34,92],
+ wallLow:[77,21,74,32,56,54,70,48,88,37,45,74,34,92],
+ incline:[65,23,61,33,46,53,67,48,74,62,33,72,21,92],
+ inclineLow:[73,42,67,48,48,60,61,55,74,62,33,76,21,92],
+ plank:[75,56,68,64,47,73,68,78,69,92,31,84,17,92],
+ pressLow:[80,77,72,81,49,83,61,83,69,92,31,89,17,92],
+ kneePlank:[75,57,67,64,46,74,68,79,69,92,31,92,17,83],
+ kneePress:[80,77,72,81,49,82,61,82,69,92,31,92,17,83],
+ pike:[73,61,67,66,47,49,72,78,75,92,35,67,23,92],
+ pikeLow:[77,85,69,78,48,55,63,83,75,92,35,71,23,92],
+ floorPressLow:[79,86,67,88,45,88,60,93,76,73,34,70,23,92],
+ floorPressHigh:[79,86,67,88,45,88,68,67,68,48,34,70,23,92],
+ bridge:[81,88,69,88,48,88,59,92,46,92,34,68,24,92],
+ bridgeHigh:[81,88,69,88,50,71,59,92,46,92,36,68,24,92],
+ bridgeSingle:[81,88,69,88,49,72,59,92,45,92,36,68,24,92,56,90,44,92,43,54,33,36],
+ sideBase:[22,74,30,81,55,84,43,86,53,87,72,87,88,90],
+ sideLift:[22,74,30,81,55,84,43,86,53,87,70,72,84,57,37,90,52,92,73,87,88,90],
+ clamBase:[20,75,30,81,52,85,37,90,45,91,72,77,67,92],
+ clamOpen:[20,75,30,81,52,85,37,90,45,91,66,65,67,92,35,90,44,92,73,80,67,92],
+ tabletop:[72,61,62,66,39,66,62,79,62,92,37,92,25,92],
+ bird:[72,61,62,66,39,66,76,65,90,63,23,66,10,65,62,79,62,92,37,92,25,92],
+ deadBase:[21,85,32,88,54,88,32,69,32,54,56,64,72,64,35,69,35,54,56,64,72,64],
+ deadReach:[21,85,32,88,54,88,21,76,9,69,70,80,89,79,33,69,33,54,56,64,72,64],
+ forearm:[76,57,68,64,47,73,68,91,82,92,31,84,17,92],
+ foreKnees:[76,57,68,64,47,74,68,91,82,92,31,92,17,84],
+ sidePlank:[75,50,67,57,48,69,67,92,82,92,32,82,16,92,64,45,60,34,33,83,18,91],
+ sideKnees:[75,50,67,57,49,72,67,92,82,92,34,91,21,92,64,45,60,34,35,90,23,92],
+ tap:[75,56,68,64,47,73,61,79,63,66,31,84,17,92,70,79,70,92,33,84,19,92],
+ hollow:[22,69,33,76,53,87,21,66,12,59,69,81,87,76],
+ crunch:[26,70,35,78,52,88,25,80,22,69,66,69,79,92],
+ reverse:[21,86,32,88,52,81,42,92,53,92,47,61,61,56],
+ bicycle:[30,65,39,74,54,88,52,72,30,65,64,67,77,65,48,82,32,66,72,81,89,81],
+ mountain:[75,56,68,64,47,73,68,78,69,92,57,82,44,91,68,80,68,92,31,84,17,92],
+ hang:[50,35,50,45,50,65,66,28,70,12,54,80,55,92,34,28,30,12,48,80,47,92],
+ scap:[50,32,50,41,50,61,65,27,70,12,54,77,55,90,35,27,30,12,48,77,47,90],
+ pull:[50,9,50,21,50,46,70,30,70,12,54,67,55,82,30,30,30,12,48,67,47,82],
+ hangKnee:[50,35,50,45,51,65,66,28,70,12,72,63,74,81,34,28,30,12,69,65,71,83],
+ hangLeg:[50,35,50,45,51,65,66,28,70,12,68,64,88,63,34,28,30,12,67,67,87,66],
+ hinge:[76,34,68,43,45,54,70,61,71,77,48,73,51,92,67,61,68,76,44,73,47,92],
+ hingeSingle:[78,36,69,44,48,54,69,63,69,78,50,74,53,92,65,63,65,76,33,58,16,63],
+ rowA:[76,34,68,43,45,55,68,57,66,75,48,74,51,92],
+ rowB:[76,34,68,43,45,55,54,46,66,58,48,74,51,92],
+ reach:[50,15,50,27,50,54,61,36,79,36,52,73,55,92,56,38,76,39,46,73,44,92],
+ pushStart:[50,15,50,27,50,54,43,45,57,42,52,73,55,92,46,47,56,45,46,73,45,92],
+ shoulderStart:[50,15,50,27,50,54,68,40,68,23,56,73,59,92,32,40,32,23,44,73,41,92],
+ shoulderHigh:[50,15,50,27,50,54,66,19,67,3,56,73,59,92,34,19,33,3,44,73,41,92],
+ onePress:[50,15,50,27,50,54,66,19,67,3,56,73,59,92,37,43,35,59,44,73,41,92],
+ curl:[50,15,50,27,50,54,57,43,66,29,52,73,55,92,42,42,40,58,47,73,45,92],
+ extensionStart:[50,15,50,27,50,54,58,13,46,21,52,73,55,92],
+ extensionEnd:[50,15,50,27,50,54,58,13,58,2,52,73,55,92],
+ kickStart:[76,34,68,43,45,55,55,49,63,63,48,73,51,92],
+ kickEnd:[76,34,68,43,45,55,55,49,36,54,48,73,51,92],
+ open:[50,15,50,27,50,54,68,29,86,28,56,73,59,92,32,29,14,28,44,73,41,92],
+ spread:[50,15,50,27,50,54,66,10,81,3,63,73,70,92,34,10,19,3,37,73,30,92],
+ highKnee:[50,15,50,27,50,54,58,41,73,35,69,56,68,76,42,39,36,47,48,73,47,92],
+ walk:[52,15,51,27,50,54,58,40,69,36,68,73,78,91,43,39,34,45,38,74,24,92],
+ carry:[52,15,51,27,50,54,57,42,58,58,68,73,78,91,44,43,43,58,38,74,24,92],
+ crouch:[69,49,63,59,42,73,67,75,75,92,59,79,46,92,65,75,71,92,55,81,42,92],
+ sitWall:[24,38,25,48,25,69,41,55,54,55,52,69,52,92],
+ straightWall:[24,15,25,27,25,54,34,43,39,58,29,74,30,92],
+ bandAbduct:[49,15,49,27,49,54,56,40,63,43,68,69,83,79,42,40,34,45,46,74,45,92],
+ chopHigh:[50,15,50,27,50,54,64,23,78,12,57,73,64,92,57,25,75,12,43,73,36,92],
+ chopLow:[50,15,50,27,49,54,43,39,24,57,58,73,64,92,40,40,25,59,42,73,35,92],
+ rotateA:[50,15,50,27,50,54,41,33,22,36,57,73,63,92,45,39,22,38,43,73,37,92],
+ rotateB:[50,15,50,27,50,54,59,33,78,36,57,73,63,92,55,39,78,38,43,73,37,92],
+ pallof:[50,15,50,27,50,54,57,35,79,36,55,73,60,92,55,42,79,38,45,73,40,92],
+ trxRowA:[29,39,36,46,47,63,56,40,74,35,61,78,75,92],
+ trxRowB:[45,29,49,39,57,58,45,53,63,42,66,76,75,92],
+ trxPushA:[47,23,43,33,32,55,53,46,69,45,25,73,18,92],
+ trxPushB:[61,29,55,37,40,57,65,46,84,48,29,74,18,92],
+ trxCurlA:[34,40,40,47,51,64,58,47,78,44,63,79,74,92],
+ trxCurlB:[47,32,52,42,60,61,69,46,59,30,68,77,75,92],
+ trxTricepsA:[68,31,62,41,49,60,80,37,69,23,34,76,23,92],
+ trxTricepsB:[63,31,57,41,45,60,75,32,88,20,32,76,23,92],
+ trxLegA:[19,86,30,88,53,78,40,92,54,92,70,78,87,78],
+ trxLegB:[19,86,30,88,51,73,40,92,54,92,65,59,80,78],
+ trxPlank:[76,54,68,62,50,66,68,77,68,92,32,70,16,73],
+ trxTuck:[76,55,68,63,48,58,68,78,68,92,55,80,34,76],
+ trxPike:[76,57,68,63,47,40,68,77,68,92,36,56,20,74],
+ flyA:[51,17,51,29,47,54,70,30,87,33,44,74,40,92,32,30,15,33,39,74,33,91],
+ flyB:[52,17,52,29,48,54,61,35,59,45,44,74,40,92,45,35,57,45,39,74,33,91],
+ shrug:[50,15,50,23,50,54,57,38,59,53,52,73,55,92,42,38,40,53,47,73,45,92],
+ seatCurlA:[56,43,52,53,44,71,60,67,60,82,59,71,61,92],
+ seatCurlB:[56,43,52,53,44,71,60,67,68,57,59,71,61,92],
+ wristA:[49,42,46,51,43,69,48,67,73,68,63,71,66,92],
+ wristUp:[49,42,46,51,43,69,48,67,73,61,63,71,66,92],
+ wristDown:[49,42,46,51,43,69,48,67,73,75,63,71,66,92],
+ rollA:[65,61,58,67,39,67,65,78,70,88,37,92,24,92],
+ rollB:[80,68,70,73,45,78,79,81,90,89,36,92,24,92],
+ rollStand:[72,57,64,64,40,42,80,74,89,89,31,66,22,92],
+ rollExtended:[79,71,70,73,44,78,79,81,90,89,31,85,20,92]
+};
+Object.assign(poses, {
+ bandRowA:[50,15,50,27,50,54,62,35,79,38,53,73,55,92],
+ bandRowB:[50,15,50,27,50,54,41,43,56,39,53,73,55,92],
+ bentFly:[76,34,68,43,45,55,76,45,90,43,48,74,51,92,55,50,43,48,44,74,47,92],
+ steppush:[50,15,50,27,50,54,62,37,84,28,52,73,55,92],
+ calfWalk:[50,15,50,27,50,54,57,42,59,57,37,75,25,91,43,42,41,57,64,74,77,92],
+ trxHighRow:[45,29,49,39,57,58,56,42,65,41,66,76,75,92],
+ trxRowSingle:[45,29,49,39,57,58,45,53,63,42,66,76,75,92,43,54,42,66,62,76,70,91],
+ bandSquatA:[50,15,50,27,50,54,61,44,59,31,53,73,58,92,39,44,41,31,45,73,43,92],
+ bandSquatB:[57,34,54,44,42,65,62,55,65,45,63,68,57,92,48,56,50,46,54,68,51,92],
+ arnoldStart:[50,15,50,27,50,54,59,43,57,26,56,73,59,92,41,43,43,26,44,73,41,92],
+ gobletStart:[50,15,50,27,50,54,59,44,56,35,53,73,57,92,43,43,55,36,45,73,44,92],
+ gobletLow:[57,34,54,44,42,65,65,57,65,47,63,68,57,92,50,58,65,47,54,68,51,92],
+ assistedStand:[50,15,50,27,50,54,62,38,75,40,52,73,55,92,57,39,73,41,47,73,45,92],
+ assistedSquat:[60,33,57,43,40,65,67,48,79,46,63,69,57,92,63,52,76,49,56,70,50,92],
+ frontRaise:[50,15,50,27,50,54,65,29,82,29,53,73,55,92,61,32,79,32,47,73,45,92],
+ crunchBase:[21,86,32,88,52,88,30,83,22,82,66,69,79,92],
+ onePressStart:[50,15,50,27,50,54,68,40,68,23,56,73,59,92,37,43,35,59,44,73,41,92]
+});
+const knownMotions = {};
+function registerMotion(ids, start, end, extra={}) {
+  for (const id of ids.split(' ')) knownMotions[id]={start,end,...extra};
+}
+registerMotion('01','stand','squat',{prop:'chair'});
+registerMotion('11 13','stand','squat');
+registerMotion('12','wide','wideLow');
+registerMotion('14','squat','raised');
+registerMotion('06 15 17 82 83','lunge','lungeLow');
+registerMotion('16','wide','lateral');
+registerMotion('18','sitWall',null,{prop:'wallLeft'});
+registerMotion('19 85','stand','calf');
+registerMotion('20','singleStand','singleCalf');
+registerMotion('02','incline','inclineLow',{prop:'support'});
+registerMotion('21','wallHigh','wallLow',{prop:'wallRight'});
+registerMotion('22','kneePlank','kneePress');
+registerMotion('23 24','plank','pressLow');
+registerMotion('25','pike','pikeLow');
+registerMotion('08','floorPressLow','floorPressHigh');
+registerMotion('03','bandRowA','bandRowB');
+registerMotion('09 93','rowA','rowB');
+registerMotion('04','bridge','bridgeHigh');
+registerMotion('29','bridge','bridgeSingle');
+registerMotion('07 54','stand','hinge');
+registerMotion('84','singleStand','hingeSingle');
+registerMotion('10','stand','walk');
+registerMotion('26','stand','spread');
+registerMotion('27','stand','highKnee');
+registerMotion('28','crouch','plank');
+registerMotion('30','sideBase','sideLift');
+registerMotion('31','clamBase','clamOpen');
+registerMotion('32','tabletop','bird');
+registerMotion('33','deadBase','deadReach');
+registerMotion('05','forearm',null);
+registerMotion('34','foreKnees',null);
+registerMotion('35','sideKnees',null);
+registerMotion('36','sidePlank',null);
+registerMotion('37','plank','tap');
+registerMotion('38','hollow',null);
+registerMotion('39','crunchBase','crunch');
+registerMotion('40','deadBase','reverse');
+registerMotion('41','deadBase','bicycle');
+registerMotion('42','plank','mountain');
+registerMotion('43','hang',null);
+registerMotion('44','hang','scap');
+registerMotion('45 46 47 51 52','hang','pull');
+registerMotion('48','pull','hang');
+registerMotion('49','hang','hangKnee');
+registerMotion('50','hang','hangLeg');
+registerMotion('53','bandSquatA','bandSquatB');
+registerMotion('55','pushStart','reach');
+registerMotion('88','arnoldStart','shoulderHigh');
+registerMotion('56 86','shoulderStart','shoulderHigh');
+registerMotion('87','onePressStart','onePress');
+registerMotion('57 94 95','stand','curl');
+registerMotion('58','curl','stand');
+registerMotion('59','shoulderHigh','shoulderStart');
+registerMotion('60','reach','open',{prop:'pullApart'});
+registerMotion('61','stand','bandAbduct');
+registerMotion('62','chopHigh','chopLow');
+registerMotion('63','chopLow','chopHigh');
+registerMotion('64','rotateA','rotateB');
+registerMotion('65','pushStart','pallof');
+registerMotion('66','assistedStand','assistedSquat');
+registerMotion('67','singleStand','singleSquat');
+registerMotion('68','lunge','lungeLow');
+registerMotion('69','trxRowA','trxRowB');
+registerMotion('70','trxRowA','trxRowSingle');
+registerMotion('80','trxRowA','trxHighRow');
+registerMotion('71','trxPushA','trxPushB');
+registerMotion('72','trxCurlA','trxCurlB');
+registerMotion('73','trxTricepsA','trxTricepsB');
+registerMotion('74','trxLegA','trxLegB',{anchor:'heel'});
+registerMotion('75','trxPlank',null,{anchor:'heel'});
+registerMotion('76','trxPlank','trxTuck',{anchor:'heel'});
+registerMotion('77','trxPlank','trxPike',{anchor:'heel'});
+registerMotion('78','trxPlank','trxTuck',{anchor:'heel'});
+registerMotion('79','flyA','flyB');
+registerMotion('81','gobletStart','gobletLow');
+registerMotion('89','stand','open');
+registerMotion('90','stand','frontRaise');
+registerMotion('91','rowA','bentFly');
+registerMotion('92','stand','shrug');
+registerMotion('96','seatCurlA','seatCurlB',{prop:'seat'});
+registerMotion('97','extensionStart','extensionEnd');
+registerMotion('98','kickStart','kickEnd');
+registerMotion('99','wristA','wristUp',{prop:'seat'});
+registerMotion('100','wristA','wristDown',{prop:'seat'});
+registerMotion('101 102','stand','carry');
+registerMotion('103','rollA','rollB',{prop:'wallRight'});
+registerMotion('104','rollA','rollB');
+registerMotion('105','rollStand','rollExtended');
+
+function muscleBands(zone){
+  const text=normalize(zone);
+  return {
+    shoulders:/epaule/.test(text),
+    chest:/pector/.test(text),
+    back:/dos|trapez/.test(text),
+    upperArm:/biceps|triceps|^bras$/.test(text),
+    forearm:/avant-bras|prise/.test(text),
+    core:/abdomin|oblique|tronc|corps entier/.test(text),
+    hip:/fessier|jambe|corps entier/.test(text),
+    thigh:/quadriceps|ischio|jambe|corps entier/.test(text),
+    calf:/mollet|corps entier/.test(text)
+  };
+}
+function drawPullApart(ctx,opened){
+  const stroke=(color,width,points)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(point=>ctx.lineTo(...point));ctx.stroke();
+  };
+  const navy='#172941', blue='#2049d9';
+  const left=opened?[13,33]:[40,35], right=opened?[87,33]:[60,35];
+  ctx.fillStyle=navy;ctx.beginPath();ctx.arc(50,14,6,0,Math.PI*2);ctx.fill();
+  stroke(navy,9,[[50,27],[50,59]]);
+  stroke(navy,5,[[49,56],[43,73],[41,91]]);
+  stroke(navy,5,[[51,56],[57,73],[59,91]]);
+  stroke(navy,4,[[42,32],opened?[27,34]:[36,42],left]);
+  stroke(navy,4,[[58,32],opened?[73,34]:[64,42],right]);
+  stroke(blue,2,[left,[50,35],right]);
+  stroke('#d64428',3,[[39,32],[44,31]]);
+  stroke('#d64428',3,[[56,31],[61,32]]);
+  if(opened){
+    stroke(blue,1.7,[[35,22],[14,22],[18,18]]);
+    stroke(blue,1.7,[[14,22],[18,26]]);
+    stroke(blue,1.7,[[65,22],[86,22],[82,18]]);
+    stroke(blue,1.7,[[86,22],[82,26]]);
+  }
+}
+function drawPerson(ctx, frame, props) {
+  if(props.prop==='pullApart'){drawPullApart(ctx,frame==='open');return;}
+  const values=poses[frame];
+  const points=Array.from({length:values.length/2},(_,i)=>[values[i*2],values[i*2+1]]);
+  const [head,shoulder,hip,elbow,hand,knee,foot,farElbow,farHand,farKnee,farFoot]=points;
+  function line(color,width,...coords){
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(...coords[0]);coords.slice(1).forEach(p=>ctx.lineTo(...p));ctx.stroke();
+  }
+  function dot(point,r,color){
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(...point,r,0,Math.PI*2);ctx.fill();
+  }
+  const floor='#b0bfd0', equipment='#466682', body='#172941', far='#627f9e', accent='#2049d9';
+  line(floor,1,[7,94],[93,94]);
+  if(props.prop==='wallLeft')line(equipment,2,[18,22],[18,94]);
+  if(props.prop==='wallRight')line(equipment,2,[90,20],[90,94]);
+  if(props.prop==='chair'||props.prop==='seat'){
+    const x=props.prop==='chair'?29:37, y=props.prop==='chair'?69:73;
+    line(equipment,2,[x-9,y],[x+13,y]);line(equipment,2,[x-8,y],[x-8,94]);line(equipment,2,[x+12,y],[x+12,94]);
+  }
+  if(props.prop==='support'){line(equipment,2,[67,64],[91,64]);line(equipment,2,[87,64],[87,94]);}
+  if(props.gear.includes('Barre de traction')) line(equipment,2,[21,12],[79,12]);
+  if(props.gear.includes('Tapis')) line(equipment,2,[12,94],[89,94]);
+  if(props.gear.includes('Sangles TRX')){
+    const target=props.anchor==='heel'?foot:hand;
+    const anchorX=props.anchor==='heel' ? (props.id==='E74'?93:8)
+      : /poitrine|triceps/i.test(props.name) ? 10 : 89;
+    line(accent,1.65,[anchorX,7],target);
+    dot([anchorX,7],3.2,equipment);
+  }
+  if(props.gear.includes('Élastique')){
+    let anchor=[50,91];
+    if(props.gear.includes('Barre de traction'))anchor=[66,12];
+    else if(/tirage|rotation|pallof|poitrine|triceps/i.test(props.name))anchor=[16,props.name.includes('haute')?12:39];
+    const target=props.gear.includes('Barre de traction')?foot:props.name.includes('Abduction')?foot:hand;
+    line(accent,1.4,anchor,target);
+  }
+  if(farElbow&&farHand)line(far,3.8,shoulder,farElbow,farHand);
+  if(farKnee&&farFoot)line(far,4.2,hip,farKnee,farFoot);
+  line(body,5.8,shoulder,hip);
+  line(body,4.0,shoulder,elbow,hand);
+  line(body,4.5,hip,knee,foot);
+  dot(head,5.5,body);
+  const worked=muscleBands(props.zone);
+  const blend=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const mark=(a,b,t1,t2,width,farSide=false)=>{
+    line(farSide?'#e98d73':'#d64428',width,blend(a,b,t1),blend(a,b,t2));
+  };
+  if(worked.back)mark(shoulder,hip,.09,.49,5);
+  if(worked.chest)mark(shoulder,hip,.08,.28,5);
+  if(worked.core)mark(shoulder,hip,.51,.76,5);
+  if(worked.hip)mark(shoulder,hip,.84,.99,5);
+  if(worked.shoulders){
+    mark(shoulder,elbow,.02,.23,4);
+    if(farElbow)mark(shoulder,farElbow,.02,.23,3.8,true);
+  }
+  if(worked.upperArm){
+    mark(shoulder,elbow,.33,.79,3.3);
+    if(farElbow)mark(shoulder,farElbow,.33,.79,3.3,true);
+  }
+  if(worked.forearm){
+    mark(elbow,hand,.32,.83,3.3);
+    if(farElbow&&farHand)mark(farElbow,farHand,.32,.83,3.3,true);
+  }
+  if(worked.thigh){
+    mark(hip,knee,.16,.75,3.9);
+    if(farKnee)mark(hip,farKnee,.16,.75,3.4,true);
+  }
+  if(worked.calf){
+    mark(knee,foot,.17,.69,3.8);
+    if(farKnee&&farFoot)mark(farKnee,farFoot,.17,.69,3.4,true);
+  }
+  if(props.gear.includes('Haltères')){
+    const hands=farHand&&!/un bras|un haltère|concentration|gobelet/.test(props.name)?[hand,farHand]:[hand];
+    for(const [x,y] of hands){
+      line(accent,2,[x-5,y],[x+5,y]);line(accent,2,[x-5,y-2],[x-5,y+2]);line(accent,2,[x+5,y-2],[x+5,y+2]);
+    }
+  }
+  if(props.gear.includes('Roulette abdominale')){
+    dot([hand[0],91],3.7,accent);dot([hand[0],91],1.3,'#10233a');
+  }
+}
+function movementIllustration(exercise){
+  const motion=knownMotions[exercise.id.slice(1)];
+  if(!motion)return null;
+  const figure=node('figure','','motion-card');
+  const canvas=node('canvas','');
+  const moving=Boolean(motion.end);
+  canvas.width=680;canvas.height=moving?300:335;
+  canvas.setAttribute('role','img');
+  canvas.setAttribute('aria-label',moving
+    ? exercise.name+' : position de départ, flèche, puis position d’arrivée. Zone travaillée : '+exercise.zone
+    : exercise.name+' : posture à maintenir. Zone travaillée : '+exercise.zone);
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return null;
+  function render(frame,x,y,scale){
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+    drawPerson(ctx,frame,{...motion,gear:exercise.gear,name:exercise.name,id:exercise.id,zone:exercise.zone});
+    ctx.restore();
+  }
+  if(moving){
+    render(motion.start,18,34,2.77);render(motion.end,385,34,2.77);
+    ctx.strokeStyle='#2049d9';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(313,156);ctx.lineTo(367,156);ctx.moveTo(353,143);ctx.lineTo(367,156);ctx.lineTo(353,169);ctx.stroke();
+  } else {
+    render(motion.start,193,31,3);
+  }
+  const captions=node('figcaption','','motion-caption');
+  captions.append(node('span',moving?'Départ':'Position à maintenir'));
+  if(moving)captions.append(node('span','Arrivée'));
+  const legend = node('p',exercise.zone,
+    Object.values(muscleBands(exercise.zone)).some(Boolean) ? 'muscle-legend' : 'muscle-legend cardio-legend');
+  figure.append(canvas,captions,legend);
+  if(exercise.id==='E60'){
+    figure.append(node('p','Tiens l’élastique devant la poitrine. Écarte les mains sur les côtés, puis rapproche-les lentement.','motion-cue'));
+  }
+  return figure;
+}
+
+
+function motionThumbnail(exercise){
+  const button=node('button','','motion-thumb');
+  button.type='button';
+  button.setAttribute('aria-label','Agrandir le schéma : '+exercise.name);
+  const illustration=movementIllustration(exercise);
+  const canvas=illustration.querySelector('canvas'); canvas.setAttribute('aria-hidden','true');
+  button.append(canvas);
+  button.addEventListener('click',()=>{
+    $('motion-title').textContent=exercise.name;
+    $('motion-large').replaceChildren(movementIllustration(exercise));
+    $('motion-dialog').showModal();
+  });
+  return button;
+}
+let customPlan={name:'Ma séance',steps:[]};
+let planOrigin='compose';
+function estimate(){
+  $('estimate').textContent=plan.steps.length
+    ? 'Durée estimée · '+clockText(planDuration(plan))
+    : 'Ajoute des exercices pour composer ta séance.';
+  $('start-plan').disabled=plan.steps.length===0;
+}
+function exerciseOptions(){
+  const query=normalize($('exercise-search').value.trim());
+  const picker=$('exercise-picker');
+  picker.replaceChildren();
+  for(const exercise of catalog.filter(x=>normalize([x.name,x.material,x.zone].join(' ')).includes(query))){
+    const option=node('option',exercise.name+' — '+exercise.material);
+    option.value=exercise.id;
+    picker.append(option);
+  }
+  if(!picker.options.length)picker.append(node('option','Aucun exercice trouvé'));
+  $('add-exercise').disabled=picker.options.length===1 && picker.options[0].value==='Aucun exercice trouvé';
+}
+function renderEditor(openIndex=0){
+  $('review-title').textContent=plan.name;
+  $('steps').replaceChildren();
+  for(const [index,step] of plan.steps.entries()){
+    const item=node('article','','card exercise');
+    const main=node('div','','exercise-main');
+    const info=node('div','');
+    info.append(node('h3',step.exercise.name),node('p',step.exercise.material,'muted subtitle'),
+      node('p',step.exercise.zone,'exercise-muscles'));
+    const equipmentDetail=equipmentForExercise(step.exercise);
+    if(equipmentDetail)info.append(node('p',equipmentDetail,'gear-spec'));
+    main.append(motionThumbnail(step.exercise),info);
+    item.append(main);
+    const settings=node('details','');
+    settings.open=index===openIndex;
+    const caption=node('summary','');
+    const updateCaption=()=>{caption.textContent=step.sets+' × '+step.target+(step.exercise.timed?' s':' rép.')+(step.exercise.sides?' par côté':'')+' · '+step.rest+' s de repos';};
+    updateCaption();
+    settings.append(caption);
+    const controls=node('div','','fields');
+    for(const [key,label,min,max] of [['sets',plan.structure==='circuit'?'Passages':'Séries',1,12],['target',step.exercise.timed?'Effort (s)':'Répétitions',1,999],['rest','Repos (s)',0,999]]){
+      const wrapper=node('label',label+(key==='target'&&step.exercise.sides?' par côté':''));
+      const input=node('input','');
+      input.type='number';input.inputMode='numeric';input.min=min;input.max=max;input.value=step[key];input.required=true;
+      input.addEventListener('input',()=>{
+        if(input.validity.valid)step[key]=Number(input.value);
+        updateCaption();
+        estimate();
+      });
+      input.addEventListener('invalid',()=>{settings.open=true;});
+      wrapper.append(input);controls.append(wrapper);
+    }
+    const actions=node('div','','exercise-actions');
+    for(const [label,offset] of [['Monter',-1],['Descendre',1],['Retirer',0]]){
+      const button=node('button',label);
+      button.type='button';
+      const target=index+offset;
+      button.disabled=target<0||target>=plan.steps.length;
+      button.onclick=()=>{
+        plan.steps.splice(index,1);
+        if(offset)plan.steps.splice(target,0,step);
+        renderEditor(Math.min(target,plan.steps.length-1));
+      };
+      actions.append(button);
+    }
+    settings.append(controls,actions);item.append(settings);$('steps').append(item);
+  }
+  estimate();
+}
+function review(selected,origin='plans'){
+  plan=selected;
+  planOrigin=origin;
+  $('exercise-search').value='';
+  exerciseOptions();
+  renderEditor();
+  show('review');
+}
+function signal(){
+  if(!audio || audio.state!=='running')return;
+  const oscillator=audio.createOscillator(), gain=audio.createGain();
+  oscillator.connect(gain);gain.connect(audio.destination);
+  oscillator.frequency.value=740;
+  gain.gain.setValueAtTime(.12,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);
+  oscillator.start();oscillator.stop(audio.currentTime+.2);
+}
+async function keepAwake(){
+  if(wakePending || wakeLock || document.hidden || !clock || clock.phase==='done')return;
+  wakePending=true;
+  try {
+    const lock=await navigator.wakeLock?.request('screen');
+    if(lock && (!clock || clock.phase==='done')) { await lock.release(); return; }
+    wakeLock=lock;
+    lock?.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null;});
+  } catch {} finally {wakePending=false;}
+}
+function releaseScreen(){
+  wakeLock?.release().catch(()=>{});
+  wakeLock=null;
+}
+function paint(){
+  const done=clock.phase==='done', rest=clock.phase==='rest', step=current(clock);
+  const title=done?'Séance terminée':rest?'Repos':'Effort';
+  if($('phase').textContent!==title)$('phase').textContent=title;
+  $('timer').dataset.phase=clock.phase;
+  const motionView=$('live-motion');
+  motionView.hidden=done||rest;
+  if(!done&&!rest&&motionView.dataset.exercise!==step.exercise.id){
+    motionView.replaceChildren(motionThumbnail(step.exercise));
+    motionView.dataset.exercise=step.exercise.id;
+  }
+  $('clock-exercise').textContent=done?'':rest?'Ensuite · '+(clock.set<step.sets?step:clock.steps[clock.index+1]).exercise.name:step.exercise.name;
+  $('progress').textContent=done?'': step.round ? 'Tour '+step.round+'/'+step.rounds+' · Passage '+(clock.index+1)+'/'+clock.steps.length : 'Exercice '+(clock.index+1)+'/'+clock.steps.length+' · Série '+clock.set+'/'+step.sets;
+  const seconds=clock.paused ?? (clock.due===null?null:clock.due-Date.now());
+  $('time').textContent=done?'✓':seconds===null?String(step.target)+' rép.':clockText(Math.max(0,Math.ceil(seconds/1000)));
+  $('side').textContent=!done&&!rest&&step.exercise.sides?(step.exercise.timed?'Côté '+clock.side+'/2':'Par côté'):'';
+  $('pause').hidden=seconds===null;$('extra').hidden=seconds===null;
+  $('pause').textContent=clock.paused===null?'Pause':'Reprendre';
+  $('advance').textContent=done?'Terminer':rest?'Passer le repos':!step.exercise.timed?'Série terminée':step.exercise.sides&&clock.side===1?'Changer de côté':'Terminer l’effort';
+  $('stop').hidden=done;
+}
+function sync(action){
+  const before=[clock.phase,clock.index,clock.set,clock.side].join('/');
+  action(Date.now());
+  if(before!==[clock.phase,clock.index,clock.set,clock.side].join('/'))signal();
+  if(clock.phase==='done'){clearInterval(interval);releaseScreen();}
+  paint();
+}
+function leave(){
+  clearInterval(interval);releaseScreen();clock=null;show('review');
+}
+function segmented(selectId, optionsId, suffix=''){
+  const select=$(selectId);
+  $(optionsId).replaceChildren();
+  const elements=Array.from(select.options,option=>{
+    const button=node('button',option.text+suffix,'option');
+    button.type='button';
+    button.setAttribute('aria-pressed',String(option.selected));
+    button.onclick=()=>{
+      select.value=option.value;
+      if(selectId==='structure')showStructureHelp();
+      for(const entry of elements)entry.button.setAttribute('aria-pressed',String(entry.value===select.value));
+    };
+    $(optionsId).append(button);
+    return {button,value:option.value};
+  });
+}
+const gearStorageKey='my-training-ai.equipment.v1';
+let ownedGear=new Set();
+function restoreGear(storage){
+  try{
+    const saved=JSON.parse(storage.getItem(gearStorageKey) ?? '[]');
+    return new Set(Array.isArray(saved)
+      ? saved.filter(id=>gear.some(([known])=>known===id))
+      : []);
+  }catch{return new Set();}
+}
+function storeGear(storage,selected){
+  try{storage.setItem(gearStorageKey,JSON.stringify([...selected]));return true;}
+  catch{return false;}
+}
+const gearDetailsKey='my-training-ai.equipment-details.v1';
+let gearDetails={bands:[],weights:[]};
+function parseWeight(value){
+  const text=value.trim().replace(',','.');
+  if(!/^\d+(?:\.\d+)?$/.test(text))return null;
+  const number=Number(text);
+  return Number.isFinite(number)&&number>0?number:null;
+}
+function readGearDetails(storage){
+  try{
+    const saved=JSON.parse(storage.getItem(gearDetailsKey) ?? '{}');
+    const bands=Array.isArray(saved.bands)?saved.bands:[saved.bands];
+    const weights=Array.isArray(saved.weights)?saved.weights:[saved.weights];
+    return {
+      bands:bands.filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim().slice(0,120)),
+      weights:weights.filter(value=>value && Number.isFinite(value.min)
+        && Number.isFinite(value.max)&&value.min>0&&value.max>=value.min)
+        .map(({min,max})=>({min,max}))
+    };
+  }catch{return {bands:[],weights:[]};}
+}
+const formatWeight = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4});
+function showGearFields(){
+  const bands=ownedGear.has('Élastique');
+  const weights=ownedGear.has('Haltères');
+  $('gear-details').hidden=!bands&&!weights;
+  $('band-settings').hidden=!bands;
+  $('weight-settings').hidden=!weights;
+}
+function savedGearDetails(){
+  try{
+    window.localStorage.setItem(gearDetailsKey,JSON.stringify(gearDetails));
+    return true;
+  }catch{return false;}
+}
+function weightLabel({min,max}){
+  return (min===max?formatWeight.format(min):formatWeight.format(min)+'–'+formatWeight.format(max))+' kg';
+}
+function renderGearDetails(message){
+  const notice=$('gear-detail-note');
+  notice.textContent=message ?? '';
+  for(const [key,container,format,input] of [
+    ['bands','band-list',value=>value,'band-resistance'],
+    ['weights','weights-list',weightLabel,'weight-min']
+  ]){
+    const list=$(container);
+    list.replaceChildren();
+    gearDetails[key].forEach((value,index)=>{
+      const label=format(value);
+      const item=node('div','','gear-item');
+      const remove=node('button','×');
+      remove.type='button';
+      remove.setAttribute('aria-label','Retirer '+label);
+      remove.onclick=()=>{
+        gearDetails[key].splice(index,1);
+        const saved=savedGearDetails();
+        renderGearDetails(saved?'Entrée retirée.':'Entrée retirée pour cette visite. Enregistrement indisponible.');
+        $(input).focus();
+      };
+      item.append(node('span',label),remove);
+      list.append(item);
+    });
+  }
+}
+function addBand(){
+  const input=$('band-resistance');
+  const value=input.value.trim();
+  if(!value){
+    $('gear-detail-note').textContent='Indique la résistance de cet élastique.';
+    input.focus();
+    return;
+  }
+  gearDetails.bands.push(value);
+  input.value='';
+  renderGearDetails(savedGearDetails()?'Élastique enregistré.':'Élastique ajouté pour cette visite. Enregistrement indisponible.');
+  input.focus();
+}
+function addWeights(){
+  const low=$('weight-min'), high=$('weight-max');
+  const min=parseWeight(low.value), max=parseWeight(high.value);
+  if(min===null||max===null||min>max){
+    $('gear-detail-note').textContent='Indique deux poids positifs, avec un minimum inférieur ou égal au maximum.';
+    (min===null||min>max?low:high).focus();
+    return;
+  }
+  gearDetails.weights.push({min,max});
+  low.value='';high.value='';
+  renderGearDetails(savedGearDetails()?'Jeu d’haltères enregistré.':'Jeu ajouté pour cette visite. Enregistrement indisponible.');
+  low.focus();
+}
+function equipmentForExercise(exercise){
+  const details=[];
+  if(ownedGear.has('Élastique')&&exercise.gear.includes('Élastique')&&gearDetails.bands.length){
+    details.push('Élastiques : '+gearDetails.bands.join(' · '));
+  }
+  if(ownedGear.has('Haltères')&&exercise.gear.includes('Haltères')&&gearDetails.weights.length){
+    details.push('Poids par haltère : '+gearDetails.weights.map(weightLabel).join(' · '));
+  }
+  return details.join(' · ');
+}
+function renderGear(message){
+  showGearFields();
+  const picker=$('gear-picker');
+  const list=$('gear-list');
+  $('gear-summary').textContent=ownedGear.size
+    ? gear.filter(([id])=>ownedGear.has(id)).map(([,label])=>label).join(' · ')
+    : 'Poids du corps. Tu peux ajouter le matériel dont tu disposes.';
+  const missing=gear.filter(([key])=>!ownedGear.has(key));
+  const placeholder=node('option',missing.length?'Choisir dans le catalogue':'Tout le matériel est ajouté');
+  placeholder.value='';
+  picker.replaceChildren(placeholder);
+  for(const [key,label] of missing){
+    const option=node('option',label);
+    option.value=key;
+    picker.append(option);
+  }
+  picker.disabled=!missing.length;
+  $('gear-add').disabled=true;
+  list.replaceChildren();
+  for(const [key,label] of gear.filter(([id])=>ownedGear.has(id))){
+    const item=node('div','','gear-item');
+    const remove=node('button','×');
+    remove.type='button';
+    remove.setAttribute('aria-label','Retirer '+label);
+    remove.onclick=()=>{
+      ownedGear.delete(key);
+      const saved=persistGear();
+      renderGear(saved?label+' retiré.':'Retiré pour cette visite. Enregistrement indisponible.');
+      if(!$('gear-picker').disabled)$('gear-picker').focus();
+    };
+    item.append(node('span',label),remove);
+    list.append(item);
+  }
+  $('gear-note').textContent=message ?? (ownedGear.size
+    ? 'Ce matériel est utilisé dans les propositions.'
+    : 'Tu peux commencer au poids du corps.');
+}
+function persistGear(){
+  try{return storeGear(window.localStorage,ownedGear);}
+  catch{return false;}
+}
+function initGear(){
+  try{ownedGear=restoreGear(window.localStorage);}
+  catch{ownedGear=new Set();}
+  try{gearDetails=readGearDetails(window.localStorage);}
+  catch{gearDetails={bands:[],weights:[]};}
+  $('band-add').onclick=addBand;
+  $('weights-add').onclick=addWeights;
+  for(const [id,action] of [['band-resistance',addBand],['weight-min',addWeights],['weight-max',addWeights]]){
+    $(id).addEventListener('keydown',event=>{
+      if(event.key==='Enter'){event.preventDefault();action();}
+    });
+  }
+  renderGearDetails();
+  const picker=$('gear-picker');
+  const add=$('gear-add');
+  picker.onchange=()=>{add.disabled=!picker.value;};
+  add.onclick=()=>{
+    const choice=gear.find(([key])=>key===picker.value);
+    if(!choice)return;
+    const [key,label]=choice;
+    ownedGear.add(key);
+    const saved=persistGear();
+    renderGear(saved?label+' ajouté et enregistré.':'Ajouté pour cette visite. Enregistrement indisponible.');
+    if(!picker.disabled)picker.focus();
+  };
+  renderGear();
+}
+const wizardPages=['step-format','step-muscles','step-equipment'];
+let wizardIndex=0;
+function renderWizard(index,focus=false){
+  if(index<0||index>=wizardPages.length)return;
+  wizardIndex=index;
+  wizardPages.forEach((id,position)=>{
+    const page=$(id), active=position===index;
+    page.hidden=!active;
+    page.inert=!active;
+    page.setAttribute('data-active',String(active));
+  });
+  $('step-progress').textContent='Étape '+(index+1)+' sur '+wizardPages.length;
+  $('step-bar').value=index+1;
+  $('step-back').hidden=index===0;
+  $('step-next').textContent=index===wizardPages.length-1?($('intensity').value?'Voir ma séance':'Comparer les intensités'):'Continuer';
+  if(focus){
+    window.scrollTo(0,0);
+    $(wizardPages[index]).querySelector('h1').focus({preventScroll:true});
+  }
+}
+function showStructureHelp(){
+  $('structure-help').textContent=$('structure').value==='circuit'
+    ? 'Un passage par exercice, puis tu recommences le tour.'
+    : 'Termine toutes les séries d’un exercice avant de passer au suivant.';
+}
+function init(){
+  segmented('minutes','duration-options',' min');
+  $('duration-more').onclick=()=>{
+    const select=$('minutes');
+    const next=Number(select.options[select.options.length-1].value)+15;
+    const option=node('option',String(next));
+    option.value=String(next);
+    select.append(option);
+    select.value=String(next);
+    segmented('minutes','duration-options',' min');
+  };
+  segmented('structure','structure-options');
+  segmented('intensity','intensity-options');
+  showStructureHelp();
+  segmented('count','count-options');
+  segmented('type','type-options');
+
+  initGear();
+  renderWizard(0);
+  $('step-back').onclick=()=>renderWizard(wizardIndex-1,true);
+  chips($('muscles'),muscles.map(([key,label])=>[key,label]));
+  $('composer').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(wizardIndex<wizardPages.length-1){renderWizard(wizardIndex+1,true);return;}
+    const filters={minutes:+$('minutes').value,count:+$('count').value,type:$('type').value,structure:$('structure').value,intensity:$('intensity').value,gear:[...ownedGear],muscles:picks('muscles')};
+    const output=propose(filters);
+    $('plans-title').textContent=filters.intensity?'Ta séance · '+filters.intensity.toLowerCase():'Choisir une intensité';
+    $('plan-list').replaceChildren();
+    $('empty').hidden=output.plans.length>0;
+    $('empty').textContent=output.available<filters.count
+      ? output.available+' exercice(s) compatible(s). Réduis le nombre d’exercices ou élargis tes critères.'
+      :filters.intensity?'Élargis les critères, réduis le nombre d’exercices ou allonge la séance pour cette intensité.':'Élargis les critères ou allonge la séance pour obtenir des propositions.';
+    for(const candidate of output.plans){
+      const card=node('article','','card');
+      const list=node('p',candidate.steps.map(step=>step.exercise.name).join(' · '),'muted');
+      const button=node('button','Voir la séance');button.addEventListener('click',()=>review(candidate));
+      card.append(node('h3',candidate.name),node('p','Env. '+Math.ceil(planDuration(candidate)/60)+' min · '+candidate.steps.length+' exercices'),motionThumbnail(candidate.steps[0].exercise),list,button);
+      $('plan-list').append(card);
+    }
+    if(!filters.intensity&&output.plans.length>0&&output.plans.length<profiles.length){
+      $('empty').hidden=false;
+      $('empty').textContent='Certaines intensités demandent plus d’exercices compatibles ou plus de temps.';
+    }
+    show('plans');
+  });
+  $('back-compose').onclick=()=>{show('compose');renderWizard(0,true);};$('back-plans').onclick=()=>show(planOrigin);
+  $('custom').onclick=()=>{customPlan.structure=$('structure').value;review(customPlan,'compose');};
+  $('exercise-search').addEventListener('input',exerciseOptions);
+  $('add-exercise').onclick=()=>{
+    const exercise=catalog.find(x=>x.id===$('exercise-picker').value);
+    if(!exercise)return;
+    plan.steps.push({exercise,sets:3,target:exercise.timed?30:10,rest:45});
+    renderEditor(plan.steps.length-1);
+  };
+  $('review-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    try {const Context=window.AudioContext||window.webkitAudioContext;if(Context){audio??=new Context();audio.resume().catch(()=>{});}}catch{}
+    if(!plan.steps.length)return;
+    clock=createClock(orderedSteps(plan.steps,plan.structure),Date.now());
+    show('timer');paint();keepAwake();
+    clearInterval(interval);interval=setInterval(()=>sync(now=>tick(clock,now)),200);
+  });
+  $('advance').onclick=()=>clock.phase==='done'?leave():sync(now=>advance(clock,now));
+  $('pause').onclick=()=>sync(now=>togglePause(clock,now));
+  $('extra').onclick=()=>sync(()=>addTime(clock));
+  $('stop').onclick=()=>$('stop-dialog').showModal();
+  $('stop-cancel').onclick=()=>$('stop-dialog').close();
+  $('stop-confirm').onclick=()=>{
+    $('stop-dialog').close();
+    leave();
+  };
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&clock){sync(now=>tick(clock,now));keepAwake();}
+  });
+  if(location.protocol==='https:' || location.hostname==='localhost'){
+    navigator.serviceWorker?.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+      $('offline').hidden=false;
+    }).catch(()=>{});
+  }
+}
+init();
+
+
+
+
+
+
+</script></body></html>
+
+
+
+
